@@ -1,5 +1,6 @@
 import {
   ChangeEvent,
+  type CSSProperties,
   DragEvent,
   useCallback,
   useEffect,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/locale-context";
+import { useDissolve } from "@/lib/motion/motion-context";
 import type { MessageKey } from "@/lib/i18n/message-keys";
 import { LocalizedError, translateError } from "@/lib/i18n/localized-error";
 import { ToolHeader } from "@/components/tool-header";
@@ -186,13 +188,20 @@ const strategyLabelKey = (
 
 export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
   const t = useT();
+  const { dissolve } = useDissolve();
   const inputRef = useRef<HTMLInputElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const compressorRef = useRef<PngCompressor | null>(null);
   const assetsRef = useRef<ImageAsset[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const mode = initialMode;
   const [assets, setAssets] = useState<ImageAsset[]>([]);
   const [selectedId, setSelectedId] = useState("");
+  const [dissolvingIds, setDissolvingIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [isClearing, setIsClearing] = useState(false);
   const [quality, setQuality] = useState(80);
   // 默认水印文字：用户输入框的初始值，属于**用户数据**而非界面文案，
   // 因此固定为语言无关的占位（空串由 placeholder 提示）。
@@ -283,23 +292,44 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
     }
   }, [t]);
 
-  const clearAll = () => {
-    for (const asset of assets) URL.revokeObjectURL(asset.url);
-    setAssets([]);
-    setSelectedId("");
-    setResults({});
+  const clearAll = async () => {
+    if (isClearing || assetsRef.current.length === 0) return;
+    setIsClearing(true);
+    try {
+      await dissolve(listRef.current, { preset: "cascade", duration: 1100 });
+      for (const asset of assetsRef.current) URL.revokeObjectURL(asset.url);
+      setAssets([]);
+      setSelectedId("");
+      setResults({});
+    } finally {
+      setIsClearing(false);
+    }
   };
 
-  const removeAsset = (id: string) => {
-    const asset = assets.find((item) => item.id === id);
-    if (asset) URL.revokeObjectURL(asset.url);
-    setAssets((current) => current.filter((item) => item.id !== id));
-    setResults((current) => {
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
-    if (selectedId === id) setSelectedId("");
+  const removeAsset = async (id: string) => {
+    if (isClearing || dissolvingIds.has(id)) return;
+    setDissolvingIds((current) => new Set(current).add(id));
+    try {
+      await dissolve(itemRefs.current.get(id) ?? null, {
+        preset: "dust",
+        duration: 950,
+      });
+      const asset = assetsRef.current.find((item) => item.id === id);
+      if (asset) URL.revokeObjectURL(asset.url);
+      setAssets((current) => current.filter((item) => item.id !== id));
+      setResults((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
+      setSelectedId((current) => (current === id ? "" : current));
+    } finally {
+      setDissolvingIds((current) => {
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
+    }
   };
 
   const drawWatermarkPreview = useCallback(() => {
@@ -532,12 +562,12 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
               title={t("img.clearTitle")}
               description={t("img.clearDescription", assets.length)}
               confirmLabel={t("img.clearConfirm")}
-              onConfirm={clearAll}
+              onConfirm={() => void clearAll()}
               trigger={
                 <Button
                   variant="outline"
                   type="button"
-                  disabled={processing}
+                  disabled={processing || isClearing}
                 >
                   {t("img.clearTrigger")}
                 </Button>
@@ -605,14 +635,27 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                   + {t("img.add")}
                 </Button>
               </div>
-              <div className="image-list">
-                {assets.map((asset) => {
+              <div className="image-list" ref={listRef}>
+                {assets.map((asset, index) => {
                   const result = activeResults[asset.id];
+                  const isDissolving = isClearing || dissolvingIds.has(asset.id);
                   return (
                     <div
-                      className={`image-list-item ${
+                      ref={(el) => {
+                        if (el) {
+                          itemRefs.current.set(asset.id, el);
+                        } else {
+                          itemRefs.current.delete(asset.id);
+                        }
+                      }}
+                      className={`image-list-item motion-item-enter ${
                         selected?.id === asset.id ? "active" : ""
-                      }`}
+                      }${isDissolving ? " dissolving-target" : ""}`}
+                      style={
+                        {
+                          "--stagger-index": Math.min(index, 4),
+                        } as CSSProperties
+                      }
                       key={asset.id}
                     >
                       <button
@@ -640,7 +683,8 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                         size="icon"
                         className="text-muted-foreground hover:text-destructive"
                         aria-label={`${t("img.remove")} ${asset.file.name}`}
-                        onClick={() => removeAsset(asset.id)}
+                        disabled={isDissolving}
+                        onClick={() => void removeAsset(asset.id)}
                       >
                         <Trash2 />
                       </Button>

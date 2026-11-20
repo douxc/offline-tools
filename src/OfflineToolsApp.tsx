@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { FrameExtractor } from "@/App";
 import { ToolHome } from "@/ToolHome";
 import { VideoCompressor } from "@/components/video-compressor";
+import { MotionProvider } from "@/lib/motion/motion-context";
 import { useRouteAnalytics } from "@/lib/route-analytics";
 import {
   readToolRoute,
@@ -25,6 +26,7 @@ export function OfflineToolsApp() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  let view: ReactNode;
   if (
     route === "image-compress" ||
     route === "image-watermark" ||
@@ -35,7 +37,7 @@ export function OfflineToolsApp() {
     // 与压缩↔水印之间的既有行为一致（见 design.md 决策 4）。
     const showCompress =
       route === "image-compress" || route === "image-watermark";
-    return (
+    view = (
       <>
         <div hidden={!showCompress}>
           <ImageProcessor
@@ -53,8 +55,13 @@ export function OfflineToolsApp() {
         </div>
       </>
     );
+  } else if (route === "video-frame") {
+    view = <FrameExtractor />;
+  } else if (route === "video-compress") {
+    view = <VideoCompressor />;
+  } else {
+    view = <ToolHome />;
   }
-  if (route === "video-frame") return <FrameExtractor />;
-  if (route === "video-compress") return <VideoCompressor />;
-  return <ToolHome />;
+
+  return <MotionProvider>{view}</MotionProvider>;
 }

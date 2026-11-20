@@ -4614,3 +4614,51 @@ b {
     font-size: var(--text-lead);
   }
 }
+
+/* =====================================================================
+   Motion utilities · list entrances, dropzone drag feedback & dissolve
+   ===================================================================== */
+
+@keyframes motion-item-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-item-enter {
+  animation: motion-item-enter 240ms var(--ease-out) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 4) * 40ms);
+}
+
+.dissolving-target {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.image-dropzone {
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.image-dropzone.is-dragging {
+  transform: scale(1.005);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-item-enter {
+    animation: none;
+  }
+
+  .image-dropzone,
+  .image-dropzone.is-dragging {
+    transition: none;
+    transform: none;
+  }
+}

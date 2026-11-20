@@ -1,0 +1,23 @@
+id: TASK-001
+title: "Canvas 2D Dissolve Engine & Centralized Motion Context"
+change_id: motion-design-upgrade
+risk: low
+review_trigger: high_risk_only
+scope:
+  allowed_paths:
+    - "src/lib/motion/**"
+  forbidden_paths:
+    - "openspec/**"
+    - ".agent-workflow/**"
+    - "package.json"
+    - "pnpm-lock.yaml"
+    - "vite.config.ts"
+acceptance_criteria:
+  - "computeGrainGrid(width, height, grainSize, maxGrains) adapts grainSize so cols * rows <= maxGrains (default 4000)."
+  - "buildDustGrains and buildCascadeGrains generate bounded grain arrays with preset-specific velocity and delay distributions."
+  - "playDissolveOnCanvas(element, options) resolves immediately in SSR/headless environments or for zero-sized elements, and animates on a fixed pointer-events:none overlay canvas in the browser."
+  - "MotionProvider & useDissolve centrally respect prefers-reduced-motion: reduce (skipping Canvas 2D and resolving immediately) and prevent concurrent duplicate dissolves on the same element."
+tdd_plan:
+  - "RED: Write src/lib/motion/dissolve-core.test.ts testing computeGrainGrid, buildDustGrains, buildCascadeGrains, and SSR playDissolveOnCanvas."
+  - "GREEN: Implement src/lib/motion/dissolve-core.ts and src/lib/motion/motion-context.tsx."
+  - "REFACTOR: Verify types, clean JSDoc comments, and re-run node --import tsx --test src/lib/motion/dissolve-core.test.ts."

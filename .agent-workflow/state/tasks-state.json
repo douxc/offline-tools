@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "project_id": "offline-tools",
+  "workflow_version": "1.3.0",
+  "active_change_id": "motion-design-upgrade",
+  "tasks": {
+    "motion-design-upgrade:TASK-001": {
+      "task_id": "TASK-001",
+      "change_id": "motion-design-upgrade",
+      "goal": "Canvas 2D Dissolve Engine & Centralized Motion Context",
+      "contract_path": "openspec/changes/motion-design-upgrade/plans/TASK-001.yaml",
+      "depends_on": [],
+      "status": "DONE",
+      "assignee_profile": "implementer",
+      "reviewer_profile": "reviewer",
+      "attempt_count": 0,
+      "rework_round": 0,
+      "max_retries": 2,
+      "planned_at_commit": "0b695c83cf9b1c292b6effc083c029f4951d0ab8",
+      "base_commit": "0b695c83cf9b1c292b6effc083c029f4951d0ab8",
+      "gate_results": {},
+      "escalation_history": []
+    },
+    "motion-design-upgrade:TASK-002": {
+      "task_id": "TASK-002",
+      "change_id": "motion-design-upgrade",
+      "goal": "Wire MotionProvider, Tactile Micro-Interactions & Physical Queue Endings",
+      "contract_path": "openspec/changes/motion-design-upgrade/plans/TASK-002.yaml",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "status": "DONE",
+      "assignee_profile": "implementer",
+      "reviewer_profile": "reviewer",
+      "attempt_count": 0,
+      "rework_round": 0,
+      "max_retries": 2,
+      "planned_at_commit": "0b695c83cf9b1c292b6effc083c029f4951d0ab8",
+      "base_commit": "0b695c83cf9b1c292b6effc083c029f4951d0ab8",
+      "gate_results": {},
+      "escalation_history": []
+    }
+  },
+  "updated_at": "2026-11-20T01:44:23.329355+00:00"
+}

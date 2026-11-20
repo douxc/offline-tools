@@ -2,6 +2,7 @@ import type {
   ChangeEvent,
   CSSProperties,
   DragEvent,
+  RefObject,
 } from "react";
 import {
   useCallback,
@@ -24,6 +25,7 @@ import { toast } from "sonner";
 import { ToolHeader } from "@/components/tool-header";
 import { ToolSeoContent } from "@/components/tool-seo-content";
 import { useT } from "@/lib/i18n/locale-context";
+import { useDissolve } from "@/lib/motion/motion-context";
 import { ToolTabs } from "@/components/tool-tabs";
 import { LicenseFooter } from "@/components/license-footer";
 import { Button } from "@/components/ui/button";
@@ -144,6 +146,10 @@ type A4ImageListProps = {
   items: readonly A4SheetItem[];
   onMove: (index: number, direction: -1 | 1) => void;
   onRemove: (item: A4SheetItem) => void;
+  listRef?: RefObject<HTMLDivElement | null>;
+  itemRefs?: RefObject<Map<string, HTMLDivElement>>;
+  dissolvingIds?: ReadonlySet<string>;
+  isClearing?: boolean;
 };
 
 /** 待排版图片列表：缩略图 + 文件名 + 上移/下移/移除。 */
@@ -151,51 +157,73 @@ export function A4ImageList({
   items,
   onMove,
   onRemove,
+  listRef,
+  itemRefs,
+  dissolvingIds,
+  isClearing = false,
 }: A4ImageListProps) {
   const t = useT();
   return (
-    <div className="image-list a4-image-list">
-      {items.map((item, index) => (
-        <div className="a4-list-item" key={item.id}>
-          <span className="a4-item-select">
-            <img src={item.url} alt="" />
-            <span className="image-list-meta">
-              <strong>{item.name}</strong>
-              <small>
-                {t("a4.itemIndex", String(index + 1).padStart(2, "0"))}
-                {item.fileSizeLabel}
-              </small>
+    <div className="image-list a4-image-list" ref={listRef}>
+      {items.map((item, index) => {
+        const isDissolving = isClearing || Boolean(dissolvingIds?.has(item.id));
+        return (
+          <div
+            ref={(el) => {
+              if (!itemRefs) return;
+              if (el) {
+                itemRefs.current.set(item.id, el);
+              } else {
+                itemRefs.current.delete(item.id);
+              }
+            }}
+            className={`a4-list-item motion-item-enter${
+              isDissolving ? " dissolving-target" : ""
+            }`}
+            style={{ "--stagger-index": Math.min(index, 4) } as CSSProperties}
+            key={item.id}
+          >
+            <span className="a4-item-select">
+              <img src={item.url} alt="" />
+              <span className="image-list-meta">
+                <strong>{item.name}</strong>
+                <small>
+                  {t("a4.itemIndex", String(index + 1).padStart(2, "0"))}
+                  {item.fileSizeLabel}
+                </small>
+              </span>
             </span>
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("a4.moveUp", item.name)}
-            disabled={index === 0}
-            onClick={() => onMove(index, -1)}
-          >
-            <ChevronUp />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("a4.moveDown", item.name)}
-            disabled={index === items.length - 1}
-            onClick={() => onMove(index, 1)}
-          >
-            <ChevronDown />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:text-destructive"
-            aria-label={t("a4.remove", item.name)}
-            onClick={() => onRemove(item)}
-          >
-            <Trash2 />
-          </Button>
-        </div>
-      ))}
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("a4.moveUp", item.name)}
+              disabled={index === 0 || isDissolving}
+              onClick={() => onMove(index, -1)}
+            >
+              <ChevronUp />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("a4.moveDown", item.name)}
+              disabled={index === items.length - 1 || isDissolving}
+              onClick={() => onMove(index, 1)}
+            >
+              <ChevronDown />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:text-destructive"
+              aria-label={t("a4.remove", item.name)}
+              disabled={isDissolving}
+              onClick={() => onRemove(item)}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -283,10 +311,17 @@ export function A4ColsPicker({ value, onChange }: A4ColsPickerProps) {
 
 export function A4ImageLayout() {
   const t = useT();
+  const { dissolve } = useDissolve();
   const inputRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<A4Item[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [items, setItems] = useState<A4Item[]>([]);
+  const [dissolvingIds, setDissolvingIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [isClearing, setIsClearing] = useState(false);
   const [colsPerRow, setColsPerRow] = useState<number>(COLS_PER_ROW.default);
   const [marginMm, setMarginMm] = useState<number>(MARGIN_MM.default);
   const [pageIndex, setPageIndex] = useState(0);
@@ -378,15 +413,36 @@ export function A4ImageLayout() {
     void addFiles(event.dataTransfer.files);
   };
 
-  const removeItem = (item: A4Item) => {
-    URL.revokeObjectURL(item.url);
-    setItems((current) => current.filter((entry) => entry.id !== item.id));
+  const removeItem = async (item: A4Item) => {
+    if (isClearing || dissolvingIds.has(item.id)) return;
+    setDissolvingIds((current) => new Set(current).add(item.id));
+    try {
+      await dissolve(itemRefs.current.get(item.id) ?? null, {
+        preset: "dust",
+        duration: 950,
+      });
+      URL.revokeObjectURL(item.url);
+      setItems((current) => current.filter((entry) => entry.id !== item.id));
+    } finally {
+      setDissolvingIds((current) => {
+        const next = new Set(current);
+        next.delete(item.id);
+        return next;
+      });
+    }
   };
 
-  const clearAll = () => {
-    for (const item of itemsRef.current) URL.revokeObjectURL(item.url);
-    setItems([]);
-    setPageIndex(0);
+  const clearAll = async () => {
+    if (isClearing || itemsRef.current.length === 0) return;
+    setIsClearing(true);
+    try {
+      await dissolve(listRef.current, { preset: "cascade", duration: 1100 });
+      for (const item of itemsRef.current) URL.revokeObjectURL(item.url);
+      setItems([]);
+      setPageIndex(0);
+    } finally {
+      setIsClearing(false);
+    }
   };
 
   /** 防御性兜底：渲染期解码失败（导入时已校验）时移除并提示 */
@@ -447,12 +503,12 @@ export function A4ImageLayout() {
             title={t("a4.clearTitle")}
             description={t("a4.clearDescription", items.length)}
             confirmLabel={t("a4.clearConfirm")}
-            onConfirm={clearAll}
+            onConfirm={() => void clearAll()}
             trigger={
               <Button
                 variant="outline"
                 type="button"
-                disabled={items.length === 0}
+                disabled={items.length === 0 || isClearing}
               >
                 {t("a4.clearTrigger")}
               </Button>
@@ -504,14 +560,18 @@ export function A4ImageLayout() {
               </div>
               <A4ImageList
                 items={listItems}
+                listRef={listRef}
+                itemRefs={itemRefs}
+                dissolvingIds={dissolvingIds}
+                isClearing={isClearing}
                 onMove={(index, direction) =>
                   setItems((current) => moveItem(current, index, direction))
                 }
                 onRemove={(item) => {
-                  const target = items.find(
+                  const target = itemsRef.current.find(
                     (entry) => entry.id === item.id,
                   );
-                  if (target) removeItem(target);
+                  if (target) void removeItem(target);
                 }}
               />
             </Card>

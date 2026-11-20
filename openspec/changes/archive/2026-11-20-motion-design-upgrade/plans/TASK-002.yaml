@@ -1,0 +1,29 @@
+id: TASK-002
+title: "Wire MotionProvider, Tactile Micro-Interactions & Physical Queue Endings"
+change_id: motion-design-upgrade
+risk: low
+review_trigger: high_risk_only
+scope:
+  allowed_paths:
+    - "src/OfflineToolsApp.tsx"
+    - "src/components/ui/button.tsx"
+    - "src/components/ui/popconfirm.tsx"
+    - "src/index.css"
+    - "src/tools/image-processor/ImageProcessor.tsx"
+    - "src/tools/image-a4-layout/A4ImageLayout.tsx"
+  forbidden_paths:
+    - "openspec/**"
+    - ".agent-workflow/**"
+    - "package.json"
+    - "pnpm-lock.yaml"
+    - "vite.config.ts"
+acceptance_criteria:
+  - "OfflineToolsApp wraps its rendered tree in <MotionProvider>."
+  - "Button includes crisp active:scale-[0.985] tactile press feedback; Popconfirm uses tw-animate-css fade/zoom open/close transitions."
+  - "src/index.css defines .motion-item-enter (staggered up to first 5 items via --stagger-index, 40ms/step, 240ms --ease-out) and .dissolving-target (opacity: 0; pointer-events: none) while preserving prefers-reduced-motion and all contrast tokens."
+  - "ImageProcessor and A4ImageLayout use dust (950ms) on single-item removal and a single container cascade (1100ms) on clearAll, revoking Blob URLs and updating state after dissolve() resolves."
+  - "No hardcoded Chinese strings are introduced in src/ (residual-chinese.test.ts passes)."
+tdd_plan:
+  - "Run existing tests on ToolHome, Popconfirm, A4ImageLayout, and residual-chinese before/after edits."
+  - "Implement MotionProvider wrapper, UI micro-interactions, CSS motion rules, and dust/cascade handlers in ImageProcessor and A4ImageLayout."
+  - "Verify typecheck, eslint, and all unit tests pass."
