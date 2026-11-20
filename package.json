@@ -8,12 +8,6 @@
     "node": ">=22.13.0",
     "pnpm": ">=10"
   },
-  "packageManager": "pnpm@10.15.0",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  },
   "scripts": {
     "dev": "pnpm build:image-codecs && vite",
     "build:image-codecs": "node scripts/build-image-codecs.mjs",
