@@ -7,8 +7,8 @@ import { useTheme } from "@/lib/theme";
  * Sonner ships its own black/grey surface; the site's feedback is a paper-3
  * panel with a hairline rule, square corners and the body face. The surface
  * variables live in index.css on `.app-toaster`, so the component only picks
- * the Sonner slots and the mobile offset. On phones the toaster sits above the
- * fixed ICP strip (32px) with room to spare; the desktop offset stays at 44px.
+ * the Sonner slots and the mobile offset. The phone offset keeps the toast
+ * clear of the bottom edge; the desktop offset stays at 44px.
  */
 function Toaster(props: ToasterProps) {
   const { theme } = useTheme();

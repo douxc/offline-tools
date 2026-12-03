@@ -10,7 +10,7 @@
 /* Hallmark · hero-review: subagent · fix · 1 finding resolved (ja h1 split 端末 across lines; a word joiner keeps 端末 whole, the break now falls after ファイルは) · the 切帧 action and the six tools hold the first screen at 1280, 1440 and 375 */
 /* Hallmark · finish-review: subagent · 8 findings · 7 resolved · 1 answered (A4 h1: project AC-2 keeps the page title in the selected tab) */
 /* Hallmark · app scope · the six tool screens are workspaces, so 44/58/77 are app-scope exceptions; the 7-URL sweep's 4 REFLEX 44c and 2 FAIL 44d are the shell's hidden sibling tool pages (every tool stays mounted under hidden, so the first h1 in the DOM is an offscreen 0×0 sibling) and the workspace's own height, not a landing hero. Visible tool heads sit at x=64 on 1440 and x=304 on 1920, inside the cap */
-/* Hallmark · fold · 1280: six rows end y=731, note 765 · 1440: y=745, hero ends 898 · 375: cells end y=751/703/742 (en/zh/ja), note 780/732/771 above the 32px ICP bar (top 780) · all six tools and the hero action are on the first screen */
+/* Hallmark · fold · 1280: six rows end y=731, note 765 · 1440: y=745, hero ends 898 · 375: cells end y=751/703/742 (en/zh/ja), note 780/732/771 · all six tools and the hero action are on the first screen */
 /* Hallmark · mark · O + radio dial: seven vertical bars in a closed square, the middle taller and azure, the six muted (the six tools) · header 26, footer 24 · favicon and PWA icons are the same mark on the card tile; no rounded corners; the old rounded light app icon and #000 theme colour are gone */
 /* Hallmark · kept 33/33 links, 4/4 fields, 101/101 handlers, 1/1 figures, and 23/36 headings · the 13 headings are reworded by the recompose (the six card h2s to map row labels, the home about h2 to "Video, images, watermarks.", the two video h1 taglines to the tool names, the compressor’s carried frame article to its own) · 1 dropped on record: the compressor’s related-tools self-link */
 /* Hallmark · dropped the video compressor's related-tools self-link · it linked the compressor to itself; it now links the frame extractor */
@@ -1679,8 +1679,6 @@ body {
   font-size: 12px;
 }
 
-/* The ICP strip is fixed: the project's legal-footer test requires a bottom bar
-   up to 36px tall. The page reserves space below the footer so the last content clears it. */
 
 
 
@@ -2179,12 +2177,21 @@ p {
   max-width: 52ch;
 }
 
+/* The app fills the viewport and the ICP line closes the document in normal
+   flow, so a short page does not leave the filing line mid-screen. */
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
 .app-shell {
   width: 100%;
   max-width: var(--container);
   margin-inline: auto;
-  padding: 0 var(--gutter) var(--step-3xl);
-  min-height: 100svh;
+  padding: 0 var(--gutter) var(--step-lg);
+  flex: 1;
+  min-height: 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -3790,25 +3797,21 @@ p {
   max-width: 52ch;
 }
 
-/* The ICP strip is fixed: the project's legal-footer test requires a bottom bar
-   up to 36px tall. The shell's 96px bottom padding keeps the last content clear. */
+/* The ICP filing line is a legal notice at the end of the document, not chrome:
+   it stays in normal flow and is deliberately quiet. */
 .icp-footer {
-  position: fixed;
-  z-index: 15;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 32px;
+  position: static;
   display: flex;
-  align-items: center;
   justify-content: center;
-  border-top: 1px solid var(--border);
-  background: var(--background);
+  padding: var(--step-sm) var(--gutter) var(--step-lg);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  text-align: center;
 }
 
 .icp-footer a {
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
+  color: inherit;
+  font-size: inherit;
   text-decoration: none;
   white-space: nowrap;
 }

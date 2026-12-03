@@ -51,7 +51,7 @@ Calm. One settle on the home hero (opacity 0.6 to 1), from a visible default; no
 
 ## Variants
 
-- Home hero: Index. The h1 at `--text-display-s` over the six-row map; the head carries one primary action to the frame tool (Cut a frame / 切帧), and the tool rows are the index; under 60rem the map becomes a three-column tool grid, two columns on phones, so all six fit the first screen. The hero action dips to 44px on phones so the rows and the map note stay above the ICP bar.
+- Home hero: Index. The h1 at `--text-display-s` over the six-row map; the head carries one primary action to the frame tool (Cut a frame / 切帧), and the tool rows are the index; under 60rem the map becomes a three-column tool grid, two columns on phones, so all six fit the first screen. The hero action dips to 44px on phones so the rows and the map note stay on the first screen.
 - App screens: the tab rail scrolls inside its own box under 60rem; hidden sibling tool pages stay static (their headers may not stick).
 - A4 print: `.a4-sheet` at 210 × 297 mm on `--sheet`; interface and SEO hidden.
 

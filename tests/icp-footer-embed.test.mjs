@@ -17,29 +17,30 @@ test("main.tsx mounts IcpFooter globally inside ThemeProvider", async () => {
   assert.ok(open !== -1 && close !== -1 && close > open);
   const renderTree = mainSrc.slice(open, close);
   assert.match(renderTree, /<IcpFooter \/>/);
+
+  // The filing line is the last element of the document, after the app shell.
+  const appAt = renderTree.indexOf("<OfflineToolsApp />");
+  const icpAt = renderTree.indexOf("<IcpFooter />");
+  assert.ok(appAt !== -1 && icpAt > appAt);
 });
 
-test("index.css defines .icp-footer as a fixed bottom bar up to 36px tall", async () => {
+test("index.css keeps .icp-footer in normal flow at the end of the document", async () => {
   const css = await readFile(new URL("src/index.css", root), "utf8");
   const block = css.match(/\.icp-footer\s*\{([^}]*)\}/);
   assert.ok(block, ".icp-footer rule block is missing");
 
   const decl = block[1];
-  assert.match(decl, /position:\s*fixed/);
-  assert.match(decl, /bottom:\s*0/);
-  assert.match(decl, /left:\s*0/);
-  assert.match(decl, /right:\s*0/);
-  assert.match(decl, /z-index:\s*15/);
-
-  const height = decl.match(/height:\s*(\d+(?:\.\d+)?)px/);
-  assert.ok(height, ".icp-footer must declare an explicit pixel height");
-  assert.ok(
-    Number(height[1]) <= 36,
-    `.icp-footer height ${height[1]}px exceeds 36px`,
-  );
+  assert.match(decl, /position:\s*static/);
+  assert.doesNotMatch(decl, /position:\s*(fixed|sticky)/);
+  assert.doesNotMatch(decl, /bottom:\s*0/);
+  assert.doesNotMatch(decl, /z-index/);
+  assert.doesNotMatch(decl, /height:/);
+  assert.match(decl, /padding:/);
+  assert.match(decl, /font-size:\s*var\(--text-xs\)/);
+  assert.doesNotMatch(decl, /background|border/);
 });
 
-test("sonner toast offset clears the fixed ICP bar (>= 40px)", async () => {
+test("sonner toast keeps a comfortable bottom margin (>= 40px)", async () => {
   const src = await readFile(
     new URL("src/components/ui/sonner.tsx", root),
     "utf8",
@@ -51,13 +52,12 @@ test("sonner toast offset clears the fixed ICP bar (>= 40px)", async () => {
     `Toaster offset ${offset[1]}px is less than 40px`,
   );
 
-  // Sonner uses a separate offset under 600px; the default (16px) would put
-  // the toast on top of the 32px ICP strip.
+  // Sonner uses a separate offset under 600px; keep it clear of the edge too.
   const mobileOffset = src.match(/mobileOffset=\{\{\s*bottom:\s*(\d+)/);
   assert.ok(mobileOffset, "Toaster must declare a mobile offset");
   assert.ok(
-    Number(mobileOffset[1]) >= 48,
-    `Toaster mobile offset ${mobileOffset[1]}px must clear the ICP strip`,
+    Number(mobileOffset[1]) >= 40,
+    `Toaster mobile offset ${mobileOffset[1]}px is less than 40px`,
   );
   assert.match(src, /closeButton/, "Toasts must keep a close entry");
 });
