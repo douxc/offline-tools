@@ -17,6 +17,7 @@ import {
   ChevronRight,
   ChevronUp,
   Image as ImageIcon,
+  LoaderCircle,
   Plus,
   Printer,
   Trash2,
@@ -26,6 +27,7 @@ import { ToolHeader } from "@/components/tool-header";
 import { ToolSeoContent } from "@/components/tool-seo-content";
 import { useT } from "@/lib/i18n/locale-context";
 import { useDissolve } from "@/lib/motion/motion-context";
+import { showRemovalToast } from "@/lib/removal-undo";
 import { ToolTabs } from "@/components/tool-tabs";
 import { LicenseFooter } from "@/components/license-footer";
 import { Button } from "@/components/ui/button";
@@ -322,6 +324,12 @@ export function A4ImageLayout() {
     () => new Set(),
   );
   const [isClearing, setIsClearing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const importingRef = useRef(false);
+  /** 已移除、等待 Undo 到期后再释放 URL 的图片。 */
+  const pendingRemovalsRef = useRef(
+    new Map<string, { item: A4Item; index: number }>(),
+  );
   const [colsPerRow, setColsPerRow] = useState<number>(COLS_PER_ROW.default);
   const [marginMm, setMarginMm] = useState<number>(MARGIN_MM.default);
   const [pageIndex, setPageIndex] = useState(0);
@@ -381,24 +389,36 @@ export function A4ImageLayout() {
 
   // 卸载时释放所有 objectURL（组件常挂载时仅在退出图片工具分支时发生）
   useEffect(() => {
+    const pendingRemovals = pendingRemovalsRef.current;
     return () => {
       for (const item of itemsRef.current) URL.revokeObjectURL(item.url);
+      for (const pending of pendingRemovals.values()) {
+        URL.revokeObjectURL(pending.item.url);
+      }
+      pendingRemovals.clear();
     };
   }, []);
 
   const addFiles = useCallback(async (fileList: FileList | File[]) => {
     const files = Array.from(fileList);
-    if (files.length === 0) return;
-    const loaded = await Promise.all(files.map(loadItem));
-    const next = loaded.filter((item): item is A4Item => item !== null);
-    const failedCount = loaded.length - next.length;
-    if (failedCount > 0) {
-      toast.error(t("a4.decodeFailed", failedCount), {
-        id: "a4-decode-failed",
-      });
-    }
-    if (next.length > 0) {
-      setItems((current) => [...current, ...next]);
+    if (files.length === 0 || importingRef.current) return;
+    importingRef.current = true;
+    setImporting(true);
+    try {
+      const loaded = await Promise.all(files.map(loadItem));
+      const next = loaded.filter((item): item is A4Item => item !== null);
+      const failedCount = loaded.length - next.length;
+      if (failedCount > 0) {
+        toast.error(t("a4.decodeFailed", failedCount), {
+          id: "a4-decode-failed",
+        });
+      }
+      if (next.length > 0) {
+        setItems((current) => [...current, ...next]);
+      }
+    } finally {
+      importingRef.current = false;
+      setImporting(false);
     }
   }, [t]);
 
@@ -413,16 +433,45 @@ export function A4ImageLayout() {
     void addFiles(event.dataTransfer.files);
   };
 
+  const finalizeRemoved = (id: string) => {
+    const pending = pendingRemovalsRef.current.get(id);
+    if (!pending) return;
+    pendingRemovalsRef.current.delete(id);
+    URL.revokeObjectURL(pending.item.url);
+  };
+
+  const restoreRemoved = (id: string) => {
+    const pending = pendingRemovalsRef.current.get(id);
+    if (!pending) return;
+    pendingRemovalsRef.current.delete(id);
+    setItems((current) => {
+      if (current.some((entry) => entry.id === id)) return current;
+      const next = [...current];
+      next.splice(Math.min(pending.index, next.length), 0, pending.item);
+      return next;
+    });
+  };
+
   const removeItem = async (item: A4Item) => {
     if (isClearing || dissolvingIds.has(item.id)) return;
+    const index = itemsRef.current.findIndex((entry) => entry.id === item.id);
+    if (index < 0) return;
     setDissolvingIds((current) => new Set(current).add(item.id));
     try {
       await dissolve(itemRefs.current.get(item.id) ?? null, {
         preset: "dust",
         duration: 950,
       });
-      URL.revokeObjectURL(item.url);
+      // Hold the URL until the undo window closes so Undo can show the image
+      // again; revoke it only if the item stays removed.
+      pendingRemovalsRef.current.set(item.id, { item, index });
       setItems((current) => current.filter((entry) => entry.id !== item.id));
+      showRemovalToast({
+        message: t("common.imageRemoved"),
+        undoLabel: t("common.undo"),
+        onUndo: () => restoreRemoved(item.id),
+        onExpire: () => finalizeRemoved(item.id),
+      });
     } finally {
       setDissolvingIds((current) => {
         const next = new Set(current);
@@ -438,6 +487,10 @@ export function A4ImageLayout() {
     try {
       await dissolve(listRef.current, { preset: "cascade", duration: 1100 });
       for (const item of itemsRef.current) URL.revokeObjectURL(item.url);
+      for (const pending of pendingRemovalsRef.current.values()) {
+        URL.revokeObjectURL(pending.item.url);
+      }
+      pendingRemovalsRef.current.clear();
       setItems([]);
       setPageIndex(0);
     } finally {
@@ -508,7 +561,7 @@ export function A4ImageLayout() {
               <Button
                 variant="outline"
                 type="button"
-                disabled={items.length === 0 || isClearing}
+                disabled={items.length === 0 || importing || isClearing}
               >
                 {t("a4.clearTrigger")}
               </Button>
@@ -535,15 +588,17 @@ export function A4ImageLayout() {
             <Button
               type="button"
               size="lg"
+              disabled={importing}
               onClick={() => inputRef.current?.click()}
             >
-              {t("a4.selectImages")}
+              {importing && <LoaderCircle className="spin" />}
+              {importing ? t("common.importing") : t("a4.selectImages")}
             </Button>
             <small>{t("a4.emptyNote")}</small>
           </div>
         ) : (
           <div className="image-workspace">
-            <Card className="image-list-panel">
+            <Card className="image-list-panel" aria-busy={importing}>
               <div className="image-panel-title">
                 <div>
                   <span>{t("a4.listTitle")}</span>
@@ -553,6 +608,7 @@ export function A4ImageLayout() {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  disabled={importing}
                   onClick={() => inputRef.current?.click()}
                 >
                   <Plus /> {t("a4.add")}

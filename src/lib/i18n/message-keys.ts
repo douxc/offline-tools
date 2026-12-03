@@ -433,6 +433,10 @@ export type MessageDefinition = {
   // ---- 通用操作 ----
   "common.confirm": string;
   "common.cancel": string;
+  "common.undo": string;
+  "common.retry": string;
+  "common.importing": string;
+  "common.imageRemoved": string;
 };
 
 /** 某种语言的完整词条表。 */

@@ -26,6 +26,13 @@ export function OfflineToolsApp() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  // A client-side tool switch replaces the whole workspace; without this the
+  // new page would keep the old page's scroll offset (e.g. land near the
+  // footer after opening a related tool from the bottom of the page).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [route]);
+
   let view: ReactNode;
   if (
     route === "image-compress" ||

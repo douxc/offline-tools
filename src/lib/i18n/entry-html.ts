@@ -129,6 +129,10 @@ export const renderEntryHtml = (
       content="${SITE_META.robots}"
     />
     <meta name="application-name" content="${escapeHtml(content.applicationName)}" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="${escapeHtml(content.applicationName)}" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <!-- 百度统计站点标识：构建期由 vite.config.ts 注入最终值；空值表示关闭统计。 -->
     <meta name="baidu-tongji-site-id" content="__ANALYTICS_ID__" />
     <meta property="og:type" content="website" />
@@ -168,7 +172,7 @@ export const renderEntryHtml = (
     />
     <meta name="twitter:image:alt" content="${escapeHtml(content.ogImageAlt)}" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       rel="canonical"
       href="${absolute(pagePath)}"

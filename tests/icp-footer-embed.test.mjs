@@ -50,4 +50,14 @@ test("sonner toast offset clears the fixed ICP bar (>= 40px)", async () => {
     Number(offset[1]) >= 40,
     `Toaster offset ${offset[1]}px is less than 40px`,
   );
+
+  // Sonner uses a separate offset under 600px; the default (16px) would put
+  // the toast on top of the 32px ICP strip.
+  const mobileOffset = src.match(/mobileOffset=\{\{\s*bottom:\s*(\d+)/);
+  assert.ok(mobileOffset, "Toaster must declare a mobile offset");
+  assert.ok(
+    Number(mobileOffset[1]) >= 48,
+    `Toaster mobile offset ${mobileOffset[1]}px must clear the ICP strip`,
+  );
+  assert.match(src, /closeButton/, "Toasts must keep a close entry");
 });

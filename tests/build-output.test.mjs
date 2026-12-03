@@ -36,6 +36,7 @@ test("build emits a static offline multi-page app", async () => {
     access(new URL("dist/pwa-192.png", root)),
     access(new URL("dist/pwa-512.png", root)),
     access(new URL("dist/pwa-maskable-512.png", root)),
+    access(new URL("dist/apple-touch-icon.png", root)),
     access(new URL("dist/assets/image-compress-worker.js", root)),
     access(new URL("dist/legal/LICENSE.txt", root)),
     access(new URL("dist/legal/THIRD_PARTY_NOTICES.md", root)),
@@ -113,6 +114,15 @@ test("build emits a static offline multi-page app", async () => {
   const parsedManifest = JSON.parse(manifest);
   assert.equal(parsedManifest.display, "standalone");
   assert.equal(parsedManifest.theme_color, "#02071d");
+  assert.equal(parsedManifest.id, "/");
+  assert.ok(
+    Array.isArray(parsedManifest.shortcuts) &&
+      parsedManifest.shortcuts.length >= 2,
+    "manifest should expose at least two tool shortcuts",
+  );
+  assert.deepEqual(parsedManifest.launch_handler, {
+    client_mode: ["navigate-existing", "auto"],
+  });
   assert.ok(
     typeof parsedManifest.name === "string" && parsedManifest.name.length > 0,
     "manifest 应有名称",

@@ -67,6 +67,16 @@ describe("renderEntryHtml 占位符与基本结构", () => {
         assert.match(html, /id="structured-data" type="application\/ld\+json"/);
         assert.match(html, /id="root"/);
         assert.match(html, /manifest|icon/);
+        assert.match(
+          html,
+          /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/,
+        );
+        assert.match(html, /name="mobile-web-app-capable" content="yes"/);
+        assert.match(html, /name="apple-mobile-web-app-title"/);
+        assert.match(
+          html,
+          /name="apple-mobile-web-app-status-bar-style" content="default"/,
+        );
       }
     }
   });

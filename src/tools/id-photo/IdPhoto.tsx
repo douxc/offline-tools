@@ -14,10 +14,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Popconfirm } from "@/components/ui/popconfirm";
 import { CENTERED_CROP, cropGeometry, resizeDimensions, validTarget, type CropPosition } from "@/lib/id-photo-geometry";
 import { DEFAULT_ID_PHOTO_PRESET, ID_PHOTO_PRESETS, ID_PHOTO_PRESET_LABEL_KEY, type IdPhotoPresetId } from "@/lib/id-photo-presets";
-import { importPhotos, releasePhoto, type PhotoAsset } from "@/lib/id-photo-assets";
+import { importPhotos, releasePhoto, type PhotoAsset, type PhotoImportFailure } from "@/lib/id-photo-assets";
 import { downloadPhotos, encodePhoto, type PhotoOutput } from "@/lib/id-photo-export";
 import { activePhotoResults, PhotoBatch, type PhotoResult } from "@/lib/id-photo-state";
 import { deriveModeState } from "@/lib/tool-mode";
+import { showRemovalToast } from "@/lib/removal-undo";
 import { CropPreview } from "./CropPreview";
 
 export function IdPhoto({ active = true }: { active?: boolean }) {
@@ -38,8 +39,14 @@ export function IdPhoto({ active = true }: { active?: boolean }) {
   const [importing, setImporting] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const [results, setResults] = useState<Record<string, PhotoResult>>({});
+  const [processingFailures, setProcessingFailures] = useState<Record<string, string>>({});
+  /** 已移除、等待 Undo 到期后再释放的图片。 */
+  const pendingRemovalsRef = useRef(
+    new Map<string, { asset: PhotoAsset; result?: PhotoResult; index: number }>(),
+  );
   const preset = ID_PHOTO_PRESETS.find(p => p.id === presetId) ?? DEFAULT_ID_PHOTO_PRESET;
   const selected = assets.find(a => a.id === selectedId) ?? assets[0];
   const locked = importing || processing;
@@ -61,6 +68,8 @@ export function IdPhoto({ active = true }: { active?: boolean }) {
     importGeneration.current++;
     batch.cancel();
     assetsRef.current.forEach(releasePhoto);
+    pendingRemovalsRef.current.forEach((pending) => releasePhoto(pending.asset));
+    pendingRemovalsRef.current.clear();
   }, [batch]);
   useEffect(() => {
     if (active) return;
@@ -71,6 +80,8 @@ export function IdPhoto({ active = true }: { active?: boolean }) {
     return () => window.clearTimeout(timer);
   }, [active, batch]);
 
+  const failureText = (failure: PhotoImportFailure) =>
+    failure.code ? t(failure.code) : failure.message ?? "";
   const addFiles = async (files: readonly File[]) => {
     if (!files.length || busy.current) return;
     busy.current = true;
@@ -86,52 +97,136 @@ export function IdPhoto({ active = true }: { active?: boolean }) {
       setSelectedId(current => current || added[0].id);
       setTargetText(current => current || String(added[0].width));
     }
-    if (imported.failures.length) toast.error(t("idPhoto.importFailed", imported.failures.length), { description: imported.failures.join("; ") });
+    if (imported.failures.length) {
+      toast.error(t("idPhoto.importFailed", imported.failures.length), {
+        description: imported.failures
+          .slice(0, 3)
+          .map((failure) => `${failure.name}: ${failureText(failure)}`)
+          .join("; "),
+      });
+    }
     busy.current = false;
     setImporting(false);
+  };
+  const finalizeRemoved = (id: string) => {
+    const pending = pendingRemovalsRef.current.get(id);
+    if (!pending) return;
+    pendingRemovalsRef.current.delete(id);
+    releasePhoto(pending.asset);
+  };
+  const restoreRemoved = (id: string) => {
+    const pending = pendingRemovalsRef.current.get(id);
+    if (!pending) return;
+    pendingRemovalsRef.current.delete(id);
+    const next = [...assetsRef.current];
+    if (next.some((asset) => asset.id === id)) return;
+    next.splice(Math.min(pending.index, next.length), 0, pending.asset);
+    next.sort((a, b) => a.sequence - b.sequence);
+    assetsRef.current = next;
+    setAssets(next);
+    if (pending.result) {
+      setResults((current) => ({ ...current, [id]: pending.result! }));
+    }
+    setSelectedId(id);
   };
   const clearAll = () => {
     importGeneration.current++;
     batch.cancel();
     assets.forEach(releasePhoto);
+    pendingRemovalsRef.current.forEach((pending) => releasePhoto(pending.asset));
+    pendingRemovalsRef.current.clear();
     assetsRef.current = [];
-    setAssets([]); setSelectedId(""); setResults({});
+    setAssets([]); setSelectedId(""); setResults({}); setProcessingFailures({});
   };
   const remove = (asset: PhotoAsset) => {
-    releasePhoto(asset);
-    const remaining = assets.filter(a => a.id !== asset.id);
+    if (locked) return;
+    const index = assetsRef.current.findIndex((entry) => entry.id === asset.id);
+    if (index < 0) return;
+    pendingRemovalsRef.current.set(asset.id, {
+      asset,
+      result: results[asset.id],
+      index,
+    });
+    const remaining = assetsRef.current.filter(a => a.id !== asset.id);
     assetsRef.current = remaining;
     setAssets(remaining);
     setResults(current => { const next = { ...current }; delete next[asset.id]; return next; });
+    setProcessingFailures(current => {
+      if (!(asset.id in current)) return current;
+      const next = { ...current };
+      delete next[asset.id];
+      return next;
+    });
+    showRemovalToast({
+      message: t("common.imageRemoved"),
+      undoLabel: t("common.undo"),
+      onUndo: () => restoreRemoved(asset.id),
+      onExpire: () => finalizeRemoved(asset.id),
+    });
   };
   const changeCrop = useCallback((id: string, crop: CropPosition) => {
     setAssets(current => current.map(asset => asset.id === id ? { ...asset, crop, revision: asset.revision + 1 } : asset));
   }, []);
   const changeSetting = (update: () => void) => { update(); setSettingsVersion(v => v + 1); };
+  const encodeAsset = async (asset: PhotoAsset) => {
+    const target = targetFor(asset);
+    const rect = mode === "fixed" ? cropGeometry(asset, target, asset.crop).rect : { x: 0, y: 0, width: asset.width, height: asset.height };
+    return { ...await encodePhoto(asset.image, rect, target, asset.file, asset.sequence), context, revision: asset.revision };
+  };
+  const failureMap = (failures: readonly { item: PhotoAsset; error: unknown }[]) =>
+    Object.fromEntries(failures.map(({ item, error }) => [
+      item.id,
+      translateError(t, error) || t("img.errUnknown"),
+    ]));
   const processAll = async () => {
     if (busy.current || inputInvalid || !hasValidTarget || !assets.length || !active) return;
     busy.current = true;
     setProcessing(true); setProgress({ current: 0, total: assets.length });
-    const output = await batch.run(assets, async asset => {
-      const target = targetFor(asset);
-      const rect = mode === "fixed" ? cropGeometry(asset, target, asset.crop).rect : { x: 0, y: 0, width: asset.width, height: asset.height };
-      return { ...await encodePhoto(asset.image, rect, target, asset.file, asset.sequence), context, revision: asset.revision };
-    }, (current, total) => setProgress({ current, total }));
-    if (!batch.current(output.id) || output.cancelled) return;
-    setResults(Object.fromEntries(output.results.map(({ item, result }) => [item.id, result])));
-    if (output.failures.length) toast.error(
-      t("idPhoto.processPartial", output.results.length, output.failures.length),
-      {
-        description: t(
-          "idPhoto.processPartialBody",
-          output.failures
-            .map(({ item, error }) => `${item.file.name}: ${error}`)
-            .join("; "),
-        ),
-      },
-    );
-    else toast.success(t("idPhoto.processDone", output.results.length));
-    busy.current = false; setProcessing(false);
+    setProcessingFailures({});
+    try {
+      const output = await batch.run(assets, encodeAsset, (current, total) => setProgress({ current, total }));
+      if (!batch.current(output.id) || output.cancelled) return;
+      setResults(Object.fromEntries(output.results.map(({ item, result }) => [item.id, result])));
+      setProcessingFailures(failureMap(output.failures));
+      if (output.failures.length) toast.error(
+        t("idPhoto.processPartial", output.results.length, output.failures.length),
+        {
+          description: t(
+            "idPhoto.processPartialBody",
+            output.failures
+              .map(({ item, error }) => `${item.file.name}: ${translateError(t, error) || t("img.errUnknown")}`)
+              .join("; "),
+          ),
+        },
+      );
+      else toast.success(t("idPhoto.processDone", output.results.length));
+    } finally {
+      busy.current = false; setProcessing(false);
+    }
+  };
+  const retry = async (asset: PhotoAsset) => {
+    if (busy.current || processing || !active) return;
+    busy.current = true;
+    setRetryingId(asset.id);
+    try {
+      const output = await batch.run([asset], encodeAsset);
+      if (!batch.current(output.id) || output.cancelled) return;
+      if (output.results.length) {
+        setResults(current => ({ ...current, [asset.id]: output.results[0].result }));
+        setProcessingFailures(current => {
+          if (!(asset.id in current)) return current;
+          const next = { ...current };
+          delete next[asset.id];
+          return next;
+        });
+      }
+      if (output.failures.length) {
+        setProcessingFailures(current => ({ ...current, ...failureMap(output.failures) }));
+      }
+    } finally {
+      busy.current = false;
+      setRetryingId(null);
+    }
   };
   const stop = () => {
     batch.cancel(); busy.current = false; setProcessing(false);
@@ -163,11 +258,11 @@ export function IdPhoto({ active = true }: { active?: boolean }) {
           <ImagePlus aria-hidden="true" /><h2>{t("idPhoto.emptyTitle")}</h2><p>{t("idPhoto.emptyHint")}</p>
           <Button size="lg" disabled={importing} onClick={() => input.current?.click()}>{importing ? <LoaderCircle className="spin" /> : <ImagePlus />} {importing ? t("idPhoto.importing") : t("idPhoto.selectImages")}</Button>
         </Card> : <div className="id-photo-workspace">
-          <Card className="id-photo-list"><div className="id-photo-panel-heading"><h2>{t("idPhoto.listTitle", assets.length)}</h2><Button variant="outline" size="sm" disabled={locked} onClick={() => input.current?.click()}>{t("idPhoto.append")}</Button></div>
+          <Card className="id-photo-list" aria-busy={importing || processing}><div className="id-photo-panel-heading"><h2>{t("idPhoto.listTitle", assets.length)}</h2><Button variant="outline" size="sm" disabled={locked} onClick={() => input.current?.click()}>{t("idPhoto.append")}</Button></div>
             <div className="id-photo-list-items">{assets.map(asset => <div className="id-photo-list-item" key={asset.id}>
               <Button variant="ghost" className="id-photo-select" disabled={locked} aria-pressed={selected?.id === asset.id} onClick={() => setSelectedId(asset.id)}>
-                <img src={asset.url} alt="" /><span><strong>{asset.file.name}</strong><small>{asset.width} × {asset.height} px</small><small>{targetStatus(asset)}{effectiveResults[asset.id] ? t("idPhoto.doneSuffix") : ""}</small></span>
-              </Button><Button variant="ghost" size="icon" disabled={locked} aria-label={t("idPhoto.remove", asset.file.name)} onClick={() => remove(asset)}><Trash2 /></Button>
+                <img src={asset.url} alt="" /><span><strong>{asset.file.name}</strong><small>{asset.width} × {asset.height} px</small><small>{targetStatus(asset)}{effectiveResults[asset.id] ? t("idPhoto.doneSuffix") : ""}</small>{processingFailures[asset.id] && <small className="id-photo-error" title={processingFailures[asset.id]}>{t("img.errProcessing")}</small>}</span>
+              </Button>{processingFailures[asset.id] && <Button variant="ghost" size="icon" disabled={locked || retryingId === asset.id} aria-label={`${t("common.retry")} ${asset.file.name}`} title={`${t("common.retry")} ${asset.file.name}`} onClick={() => void retry(asset)}>{retryingId === asset.id ? <LoaderCircle className="spin" /> : <RotateCcw />}</Button>}<Button variant="ghost" size="icon" disabled={locked} aria-label={t("idPhoto.remove", asset.file.name)} onClick={() => remove(asset)}><Trash2 /></Button>
             </div>)}</div>
           </Card>
           <Card className="id-photo-preview"><div className="id-photo-panel-heading"><h2>{mode === "fixed" ? t("idPhoto.previewCrop") : t("idPhoto.previewFull")}</h2><span>{selected && targetStatus(selected)}</span></div>

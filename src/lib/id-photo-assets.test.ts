@@ -13,6 +13,11 @@ test("顺序导入，混合失败不影响正常图片", async () => {
   assert.deepEqual(called, ["a.png", "bad.png", "b.webp"]);
   assert.deepEqual(result.loaded.map(a => a.id), ["a.png", "b.webp"]);
   assert.equal(result.failures.length, 2);
+  // The UI translates codes; raw keys must not be pre-formatted into copy.
+  assert.equal(result.failures[0].name, "bad.png");
+  assert.equal(result.failures[0].message, "无法解码");
+  assert.equal(result.failures[1].name, "file.txt");
+  assert.equal(result.failures[1].code, "err.idPhoto.notAcceptedFormat");
   assert.equal(acceptsPhoto({ name: "PHOTO.JPG", type: "" }), true);
 });
 

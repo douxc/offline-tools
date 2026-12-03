@@ -25,7 +25,7 @@ export class PhotoBatch {
   ) {
     const id = ++this.generation;
     const results: { item: T; result: R }[] = [];
-    const failures: { item: T; error: string }[] = [];
+    const failures: { item: T; error: unknown }[] = [];
     for (const [index, item] of items.entries()) {
       await yieldTask();
       if (!this.current(id)) return { id, cancelled: true, results: [], failures: [] };
@@ -36,7 +36,7 @@ export class PhotoBatch {
         results.push({ item, result });
       } catch (error) {
         if (!this.current(id)) return { id, cancelled: true, results: [], failures: [] };
-        failures.push({ item, error: error instanceof Error ? error.message : String(error) });
+        failures.push({ item, error });
       }
     }
     return { id, cancelled: false, results, failures };

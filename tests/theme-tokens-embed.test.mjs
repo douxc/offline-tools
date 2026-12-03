@@ -140,7 +140,11 @@ test("ui 组件不直写 CSS 变量(应使用语义工具类)", async () => {
   const offenders = [];
   for (const entry of entries.filter((e) => e.endsWith(".tsx"))) {
     const text = await readFile(new URL(entry, dir), "utf8");
-    const hits = [...text.matchAll(/var\(--[a-z0-9-]+\)/g)].map((m) => m[0]);
+    // Motion tokens and the origin variable Radix supplies are not colour
+    // roles; the rule this test guards is about semantic colour utilities.
+    const hits = [...text.matchAll(/var\(--[a-z0-9-]+\)/g)]
+      .map((m) => m[0])
+      .filter((token) => !/^var\(--(?:dur-|ease-|radix-)/.test(token));
     if (hits.length > 0) {
       offenders.push(`${entry}: ${[...new Set(hits)].join(", ")}`);
     }

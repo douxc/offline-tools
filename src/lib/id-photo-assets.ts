@@ -1,5 +1,15 @@
 import { CENTERED_CROP, type CropPosition } from "./id-photo-geometry";
-import { LocalizedError } from "./i18n/localized-error";
+import {
+  LocalizedError,
+  type LocalizedErrorCode,
+} from "./i18n/localized-error";
+
+/** A file that could not be imported; `code` is translated by the UI. */
+export type PhotoImportFailure = {
+  name: string;
+  code?: LocalizedErrorCode;
+  message?: string;
+};
 
 export type PhotoAsset = {
   id: string; file: File; url: string; image: HTMLImageElement;
@@ -42,14 +52,26 @@ export async function importPhotos(
   release: typeof releasePhoto = releasePhoto,
 ) {
   const loaded: Omit<PhotoAsset, "sequence">[] = [];
-  const failures: string[] = [];
+  const failures: PhotoImportFailure[] = [];
   for (const file of files) {
     if (!isCurrent()) break;
-    if (!acceptsPhoto(file)) { failures.push(`${file.name}: err.idPhoto.notAcceptedFormat`); continue; }
+    if (!acceptsPhoto(file)) {
+      failures.push({ name: file.name, code: "err.idPhoto.notAcceptedFormat" });
+      continue;
+    }
     try {
       const asset = await loader(file);
       loaded.push(asset);
-    } catch (error) { failures.push(`${file.name}：${error instanceof Error ? error.message : String(error)}`); }
+    } catch (error) {
+      if (error instanceof LocalizedError) {
+        failures.push({ name: file.name, code: error.code });
+      } else {
+        failures.push({
+          name: file.name,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
   }
   if (!isCurrent()) {
     loaded.forEach(release);

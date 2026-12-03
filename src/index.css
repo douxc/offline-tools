@@ -260,14 +260,10 @@
     var(--card);
   background-size: 32px 32px;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
-}
-
-.drop-card:hover,
-.drop-card.is-dragging {
-  border-color: var(--primary);
-  background-color: var(--card);
-  transform: translateY(-2px);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
 }
 
 .drop-visual {
@@ -574,14 +570,6 @@
   color: var(--primary-foreground);
   background: var(--primary);
   font-size: 14px;
-}
-
-.transport-button:hover {
-  border-color: var(--control-border-hover-tmp);
-}
-
-.play-button:hover {
-  filter: brightness(1.07);
 }
 
 .fps-control {
@@ -933,11 +921,7 @@ kbd {
   color: var(--muted-foreground);
   text-decoration: none;
   font-size: 12px;
-  transition: color 160ms ease, background 160ms ease;
-}
-
-.tool-nav a:hover {
-  color: var(--foreground);
+  transition: color var(--dur-micro) var(--ease-out), background var(--dur-micro) var(--ease-out);
 }
 
 .tool-nav a.active {
@@ -998,13 +982,9 @@ kbd {
     var(--card);
   background-size: 32px 32px;
   cursor: pointer;
-  transition: border-color 180ms ease, transform 180ms ease;
-}
-
-.image-dropzone:hover,
-.image-dropzone.is-dragging {
-  border-color: var(--primary);
-  transform: translateY(-2px);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
 }
 
 .image-drop-icon {
@@ -1018,23 +998,6 @@ kbd {
   border-radius: var(--radius-xl);
   color: var(--primary);
   background: var(--accent);
-}
-
-.image-drop-icon > svg:first-child {
-  width: 42px;
-  height: 42px;
-}
-
-.image-drop-icon > svg:last-child {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 29px;
-  height: 29px;
-  padding: 8px;
-  border-radius: var(--radius-pill);
-  color: var(--primary-foreground);
-  background: var(--primary);
 }
 
 .image-dropzone > strong {
@@ -1125,10 +1088,6 @@ kbd {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-}
-
-.image-list-item:hover {
-  background: var(--accent);
 }
 
 .image-list-item.active {
@@ -1433,10 +1392,6 @@ body {
   font-size: 13px;
 }
 
-.tool-nav a:hover {
-  color: var(--foreground);
-}
-
 .tool-nav a.active {
   color: var(--foreground);
   background: var(--card);
@@ -1484,12 +1439,6 @@ body {
   border-radius: var(--radius-xl);
   background: var(--card);
   box-shadow: 0 12px 36px color-mix(in oklab, var(--stage-ground) 5.5%, transparent);
-}
-
-.tool-directory-card:hover {
-  border-color: transparent;
-  box-shadow: 0 18px 48px color-mix(in oklab, var(--stage-ground) 9%, transparent);
-  transform: translateY(-2px);
 }
 
 .tool-card-index,
@@ -1584,15 +1533,6 @@ body {
   min-height: 480px;
 }
 
-.drop-card:hover,
-.drop-card.is-dragging,
-.image-dropzone:hover,
-.image-dropzone.is-dragging {
-  border-color: var(--primary);
-  background: var(--card);
-  transform: none;
-}
-
 .drop-visual {
   width: 108px;
   height: 108px;
@@ -1661,10 +1601,6 @@ body {
 }
 
 
-
-.image-drop-icon > svg:last-child {
-  background: var(--primary);
-}
 
 .viewer-panel,
 .export-panel,
@@ -1866,10 +1802,6 @@ body {
   padding: 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-}
-
-.a4-list-item:hover {
-  background: var(--accent);
 }
 
 .a4-item-select {
@@ -2181,6 +2113,7 @@ html {
   background: var(--background);
   scrollbar-color: var(--muted-foreground) var(--background);
   scroll-padding-top: var(--step-3xl);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -2211,9 +2144,6 @@ a {
   color: inherit;
   text-decoration-color: color-mix(in oklab, var(--signal) 55%, transparent);
   text-underline-offset: 0.18em;
-}
-a:hover {
-  text-decoration-color: var(--signal);
 }
 
 h1,
@@ -2351,10 +2281,6 @@ p {
   white-space: nowrap;
 }
 
-.tool-nav a:hover {
-  color: var(--foreground);
-}
-
 .tool-nav a.active {
   color: var(--background);
   background: var(--foreground);
@@ -2381,10 +2307,6 @@ p {
   background: transparent;
   color: var(--foreground);
   font-size: var(--text-sm);
-}
-
-.language-switcher:hover {
-  border-color: var(--foreground);
 }
 
 .language-option {
@@ -2469,18 +2391,10 @@ p {
   color: var(--primary-foreground);
 }
 
-.btn--primary:hover {
-  background: color-mix(in oklab, var(--primary) 86%, var(--foreground));
-}
-
 .btn--secondary {
   border-color: var(--border);
   background: transparent;
   color: var(--foreground);
-}
-
-.btn--secondary:hover {
-  border-color: var(--foreground);
 }
 
 .format-rail {
@@ -2572,10 +2486,6 @@ p {
   padding: var(--step-md) 0;
   color: var(--foreground);
   text-decoration: none;
-}
-
-.map-row__link:hover {
-  background: var(--card);
 }
 
 .map-in,
@@ -2728,10 +2638,6 @@ p {
   color: var(--foreground);
   font-size: var(--text-sm);
   text-decoration: none;
-}
-
-.proof-download:hover {
-  border-color: var(--foreground);
 }
 
 .proof-frame {
@@ -2900,15 +2806,6 @@ p {
   background-image: none;
   box-shadow: none;
   text-align: center;
-}
-
-.drop-card:hover,
-.drop-card.is-dragging,
-.image-dropzone:hover,
-.image-dropzone.is-dragging {
-  border-color: var(--foreground);
-  background: var(--card);
-  transform: none;
 }
 
 .drop-visual,
@@ -3425,6 +3322,11 @@ p {
   font-size: var(--text-sm);
 }
 
+.image-list-error,
+.id-photo-error {
+  color: var(--destructive);
+}
+
 .download-current {
   width: 100%;
   margin-top: var(--step-xs);
@@ -3631,10 +3533,6 @@ p {
   border-radius: 0;
 }
 
-.a4-list-item:hover {
-  background: var(--accent);
-}
-
 .a4-item-select {
   min-width: 0;
   display: grid;
@@ -3839,11 +3737,6 @@ p {
   text-decoration: none;
 }
 
-.seo-related-links a:hover {
-  border-color: var(--foreground);
-  background: transparent;
-}
-
 /* Footer */
 .license-footer {
   display: grid;
@@ -3893,10 +3786,6 @@ p {
   align-items: center;
 }
 
-.license-footer__links a:hover {
-  border-color: var(--foreground);
-}
-
 .license-footer-analytics {
   max-width: 52ch;
 }
@@ -3922,10 +3811,6 @@ p {
   font-size: var(--text-sm);
   text-decoration: none;
   white-space: nowrap;
-}
-
-.icp-footer a:hover {
-  color: var(--foreground);
 }
 
 /* ------------------------------------------------------------------ */
@@ -4265,12 +4150,6 @@ p {
   }
 }
 
-/* The drop icon is a lucide glyph, not a coin. */
-.image-drop-icon > svg:last-child {
-  background: transparent;
-  border-radius: 0;
-}
-
 /* The SEO long form reads as a document: head block, then rows. */
 .seo-content-heading {
   display: block;
@@ -4423,9 +4302,6 @@ b {
   text-decoration-color: color-mix(in oklab, var(--signal) 45%, transparent);
 }
 
-.map-row__link:hover .map-tool strong {
-  text-decoration-color: var(--signal);
-}
 
 /* The A4 screen's name is its selected tab; keep the rail at the reading edge. */
 .a4-editor .image-heading.a4-head {
@@ -4661,4 +4537,175 @@ b {
     transition: none;
     transform: none;
   }
+}
+
+/* Popconfirm grows from the trigger Radix reports, not from its own centre. */
+[data-slot="popconfirm-content"] {
+  --tw-ease: var(--ease-out);
+}
+
+[data-slot="popconfirm-content"][data-state="closed"] {
+  --tw-ease: var(--ease-in);
+}
+
+/* =====================================================================
+   Toast surface · Sonner's defaults are re-bound to the Midnight tokens.
+   High specificity keeps these above Sonner's runtime-injected stylesheet.
+   ===================================================================== */
+
+.app-toaster.app-toaster.app-toaster {
+  --normal-bg: var(--popover);
+  --normal-bg-hover: var(--popover);
+  --normal-border: var(--border);
+  --normal-border-hover: var(--foreground);
+  --normal-text: var(--popover-foreground);
+  --border-radius: 0;
+  --width: min(22rem, calc(100vw - 2rem));
+  font-family: var(--font-body);
+}
+
+.app-toaster.app-toaster [data-sonner-toast][data-styled="true"] {
+  box-shadow: var(--shadow-card);
+  font-size: var(--text-sm);
+}
+
+.app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-title] {
+  font-weight: 500;
+}
+
+.app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-description] {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-button] {
+  min-height: 28px;
+  height: auto;
+  padding-inline: var(--step-xs);
+  border-radius: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+}
+
+.app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-cancel] {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
+  border-radius: 0;
+  border-color: var(--border);
+  background: var(--popover);
+  color: var(--muted-foreground);
+}
+
+/* CJK typography: thin space between Han and Latin, trim leading brackets,
+   and justify the long-form Chinese reading columns only (never UI copy). */
+:lang(zh) {
+  text-autospace: normal;
+}
+
+:lang(zh),
+:lang(ja) {
+  text-spacing-trim: trim-start;
+}
+
+:lang(zh) .seo-content p,
+:lang(zh) .home-notes p,
+:lang(zh) .home-proof .lead {
+  text-align: justify;
+}
+
+/* =====================================================================
+   Pointer-only states · a touch screen has no hover, and iOS keeps a
+   tapped element in :hover until the next tap. Keep these rules behind
+   (hover: hover); touch gets :active feedback instead.
+   ===================================================================== */
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: var(--signal);
+  }
+
+  .tool-nav a:not(.active):hover {
+    color: var(--foreground);
+  }
+
+  .language-switcher:hover {
+    border-color: var(--foreground);
+  }
+
+  .btn--primary:hover {
+    background: color-mix(in oklab, var(--primary) 86%, var(--foreground));
+  }
+
+  .btn--secondary:hover {
+    border-color: var(--foreground);
+  }
+
+  .map-row__link:hover {
+    background: var(--card);
+  }
+
+  .map-row__link:hover .map-tool strong {
+    text-decoration-color: var(--signal);
+  }
+
+  .image-list-item:hover,
+  .a4-list-item:hover {
+    background: var(--accent);
+  }
+
+  .drop-card:hover,
+  .image-dropzone:hover {
+    border-color: var(--foreground);
+    background: var(--card);
+  }
+
+  .transport-button:hover {
+    border-color: var(--foreground);
+  }
+
+  .play-button:hover {
+    filter: brightness(1.07);
+  }
+
+  .proof-download:hover,
+  .license-footer__links a:hover {
+    border-color: var(--foreground);
+  }
+
+  .seo-related-links a:hover {
+    border-color: var(--foreground);
+    background: transparent;
+  }
+
+  .icp-footer a:hover {
+    color: var(--foreground);
+  }
+
+  .app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+    border-color: var(--foreground);
+    background: var(--popover);
+    color: var(--foreground);
+  }
+}
+
+@media (hover: none) {
+  .map-row__link:active,
+  .image-list-item:active,
+  .a4-list-item:active {
+    background: var(--accent);
+  }
+}
+
+/* Drag feedback is a state class, not a hover state: keep it for every input. */
+.drop-card.is-dragging,
+.image-dropzone.is-dragging {
+  border-color: var(--foreground);
+  background: var(--card);
 }

@@ -316,6 +316,10 @@ export const ja = {
 
   "common.confirm": "確定",
   "common.cancel": "キャンセル",
+  "common.undo": "元に戻す",
+  "common.retry": "再試行",
+  "common.importing": "読み込み中…",
+  "common.imageRemoved": "画像を削除しました",
   "err.idPhoto.invalidPixels": "正の整数でピクセル数を入力してください",
   "err.idPhoto.cannotUpscale":
     "任意サイズの等比縮小は拡大に対応していません。目標サイズを小さくしてください",

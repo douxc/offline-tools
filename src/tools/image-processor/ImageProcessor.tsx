@@ -13,12 +13,14 @@ import {
   Download,
   Image as ImageIcon,
   LoaderCircle,
+  RotateCcw,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/locale-context";
 import { useDissolve } from "@/lib/motion/motion-context";
+import { showRemovalToast } from "@/lib/removal-undo";
 import type { MessageKey } from "@/lib/i18n/message-keys";
 import { LocalizedError, translateError } from "@/lib/i18n/localized-error";
 import { ToolHeader } from "@/components/tool-header";
@@ -210,11 +212,23 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
   const [watermarkOpacity, setWatermarkOpacity] = useState(60);
   const [watermarkAngle, setWatermarkAngle] = useState(-28);
   const [results, setResults] = useState<Record<string, ProcessedResult>>({});
+  const [failures, setFailures] = useState<Record<string, string>>({});
   const [isDragging, setIsDragging] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   /** 处理取消标志:在逐张循环之间同步读取,停止后续处理并保留已完成结果。 */
   const cancelProcessingRef = useRef(false);
+  /** 导入期间的同步防重入(状态更新是异步的,连续选择文件时会用到旧值)。 */
+  const importingRef = useRef(false);
+  /** 已从列表移除、等待 Undo 到期后再释放 URL 的图片。 */
+  const pendingRemovalsRef = useRef(
+    new Map<
+      string,
+      { asset: ImageAsset; result?: ProcessedResult; index: number }
+    >(),
+  );
   const [progress, setProgress] = useState({ current: 0, total: 0 });
 
   const selected = useMemo(
@@ -255,13 +269,17 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
   useEffect(
     () => () => {
       for (const asset of assetsRef.current) URL.revokeObjectURL(asset.url);
+      for (const pending of pendingRemovalsRef.current.values()) {
+        URL.revokeObjectURL(pending.asset.url);
+      }
+      pendingRemovalsRef.current.clear();
       compressorRef.current?.dispose();
     },
     [],
   );
 
   const addFiles = useCallback(async (fileList?: FileList | null) => {
-    if (!fileList?.length) return;
+    if (!fileList?.length || importingRef.current) return;
     const candidates = Array.from(fileList).filter(
       (file) =>
         ACCEPTED_TYPES.has(file.type) ||
@@ -272,23 +290,42 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
       return;
     }
 
-    const settled = await Promise.allSettled(candidates.map(loadImageAsset));
-    const loaded = settled.flatMap((result) =>
-      result.status === "fulfilled" ? [result.value] : [],
-    );
-    const failures = settled.flatMap((result) =>
-      result.status === "rejected" ? [String(result.reason)] : [],
-    );
+    importingRef.current = true;
+    setImporting(true);
+    try {
+      const settled = await Promise.allSettled(candidates.map(loadImageAsset));
+      const loaded = settled.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value] : [],
+      );
+      const failures = settled.flatMap((result, index) =>
+        result.status === "rejected"
+          ? [
+              {
+                name: candidates[index].name,
+                message:
+                  translateError(t, result.reason) || t("img.errUnknown"),
+              },
+            ]
+          : [],
+      );
 
-    if (loaded.length > 0) {
-      setAssets((current) => [...current, ...loaded]);
-      setSelectedId((current) => current || loaded[0].id);
-      setResults({});
-    }
-    if (failures.length > 0) {
-      toast.error(t("img.importFailed", failures.length), {
-        description: failures[0],
-      });
+      if (loaded.length > 0) {
+        setAssets((current) => [...current, ...loaded]);
+        setSelectedId((current) => current || loaded[0].id);
+        setResults({});
+        setFailures({});
+      }
+      if (failures.length > 0) {
+        toast.error(t("img.importFailed", failures.length), {
+          description: failures
+            .slice(0, 3)
+            .map((failure) => `${failure.name}: ${failure.message}`)
+            .join("; "),
+        });
+      }
+    } finally {
+      importingRef.current = false;
+      setImporting(false);
     }
   }, [t]);
 
@@ -298,31 +335,79 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
     try {
       await dissolve(listRef.current, { preset: "cascade", duration: 1100 });
       for (const asset of assetsRef.current) URL.revokeObjectURL(asset.url);
+      for (const pending of pendingRemovalsRef.current.values()) {
+        URL.revokeObjectURL(pending.asset.url);
+      }
+      pendingRemovalsRef.current.clear();
       setAssets([]);
       setSelectedId("");
       setResults({});
+      setFailures({});
     } finally {
       setIsClearing(false);
     }
   };
 
+  const finalizeRemoved = (id: string) => {
+    const pending = pendingRemovalsRef.current.get(id);
+    if (!pending) return;
+    pendingRemovalsRef.current.delete(id);
+    URL.revokeObjectURL(pending.asset.url);
+  };
+
+  const restoreRemoved = (id: string) => {
+    const pending = pendingRemovalsRef.current.get(id);
+    if (!pending) return;
+    pendingRemovalsRef.current.delete(id);
+    setAssets((current) => {
+      if (current.some((item) => item.id === id)) return current;
+      const next = [...current];
+      next.splice(Math.min(pending.index, next.length), 0, pending.asset);
+      return next;
+    });
+    if (pending.result) {
+      setResults((current) => ({ ...current, [id]: pending.result! }));
+    }
+    setSelectedId(id);
+  };
+
   const removeAsset = async (id: string) => {
-    if (isClearing || dissolvingIds.has(id)) return;
+    if (isClearing || processing || dissolvingIds.has(id)) return;
+    const index = assetsRef.current.findIndex((item) => item.id === id);
+    const asset = assetsRef.current[index];
+    if (!asset) return;
     setDissolvingIds((current) => new Set(current).add(id));
     try {
       await dissolve(itemRefs.current.get(id) ?? null, {
         preset: "dust",
         duration: 950,
       });
-      const asset = assetsRef.current.find((item) => item.id === id);
-      if (asset) URL.revokeObjectURL(asset.url);
+      // Keep the asset and its result until the undo window closes; only then
+      // is the object URL released.
+      pendingRemovalsRef.current.set(id, {
+        asset,
+        result: results[id],
+        index,
+      });
       setAssets((current) => current.filter((item) => item.id !== id));
       setResults((current) => {
         const next = { ...current };
         delete next[id];
         return next;
       });
+      setFailures((current) => {
+        if (!(id in current)) return current;
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
       setSelectedId((current) => (current === id ? "" : current));
+      showRemovalToast({
+        message: t("common.imageRemoved"),
+        undoLabel: t("common.undo"),
+        onUndo: () => restoreRemoved(id),
+        onExpire: () => finalizeRemoved(id),
+      });
     } finally {
       setDissolvingIds((current) => {
         const next = new Set(current);
@@ -446,13 +531,43 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
     };
   };
 
+  const processAsset = async (asset: ImageAsset) => {
+    const result =
+      mode === "compress"
+        ? await compressAsset(asset)
+        : await watermarkAsset(asset);
+    setResults((current) => ({ ...current, [asset.id]: result }));
+    setFailures((current) => {
+      if (!(asset.id in current)) return current;
+      const next = { ...current };
+      delete next[asset.id];
+      return next;
+    });
+  };
+
+  const retryAsset = async (asset: ImageAsset) => {
+    if (processing || retryingId) return;
+    setRetryingId(asset.id);
+    try {
+      await processAsset(asset);
+    } catch (error) {
+      setFailures((current) => ({
+        ...current,
+        [asset.id]: translateError(t, error) || t("img.errUnknown"),
+      }));
+    } finally {
+      setRetryingId(null);
+    }
+  };
+
   const processAll = async () => {
     if (assets.length === 0 || processing) return;
     cancelProcessingRef.current = false;
     setProcessing(true);
     setProgress({ current: 0, total: assets.length });
-    const nextResults: Record<string, ProcessedResult> = {};
+    setFailures({});
     let failed = 0;
+    let completed = 0;
     let cancelled = false;
 
     try {
@@ -465,16 +580,14 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
         const asset = assets[index];
         setProgress({ current: index + 1, total: assets.length });
         try {
-          nextResults[asset.id] =
-            mode === "compress"
-              ? await compressAsset(asset)
-              : await watermarkAsset(asset);
-          setResults({ ...nextResults });
+          await processAsset(asset);
+          completed += 1;
         } catch (error) {
           failed += 1;
-          toast.error(`${asset.file.name} ${t("img.errProcessing")}`, {
-            description: translateError(t, error) || t("img.errUnknown"),
-          });
+          setFailures((current) => ({
+            ...current,
+            [asset.id]: translateError(t, error) || t("img.errUnknown"),
+          }));
         }
       }
       // 一次批量处理只上报一次：结局由助手按 failed/total 判定
@@ -488,10 +601,7 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
       if (cancelled) {
         // 失败恢复契约:说明已保留的内容与可继续的路径,不丢失已导入对象
         toast.info(t("img.cancelled"), {
-          description: t(
-            "img.cancelledBody",
-            assets.length - Object.keys(nextResults).length,
-          ),
+          description: t("img.cancelledBody", assets.length - completed),
         });
       } else if (failed === 0) {
         toast.success(t("img.done", assets.length));
@@ -567,7 +677,7 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                 <Button
                   variant="outline"
                   type="button"
-                  disabled={processing || isClearing}
+                  disabled={processing || importing || isClearing}
                 >
                   {t("img.clearTrigger")}
                 </Button>
@@ -611,15 +721,20 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
             <Button
               type="button"
               size="lg"
+              disabled={importing}
               onClick={() => inputRef.current?.click()}
             >
-              {t("img.selectImages")}
+              {importing && <LoaderCircle className="spin" />}
+              {importing ? t("common.importing") : t("img.selectImages")}
             </Button>
             <small>{t("img.acceptedFormats")}</small>
           </div>
         ) : (
           <div className="image-workspace">
-            <Card className="image-list-panel">
+            <Card
+              className="image-list-panel"
+              aria-busy={importing || processing}
+            >
               <div className="image-panel-title">
                 <div>
                   <span>{t("img.listTitle")}</span>
@@ -630,7 +745,7 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                   variant="ghost"
                   size="sm"
                   onClick={() => inputRef.current?.click()}
-                  disabled={processing}
+                  disabled={processing || importing}
                 >
                   + {t("img.add")}
                 </Button>
@@ -676,14 +791,38 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                               <Check size={12} /> {t(result.labelKey)}
                             </small>
                           )}
+                          {failures[asset.id] && (
+                            <small
+                              className="result-label image-list-error"
+                              title={failures[asset.id]}
+                            >
+                              {t("img.errProcessing")}
+                            </small>
+                          )}
                         </span>
                       </button>
+                      {failures[asset.id] && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`${t("common.retry")} ${asset.file.name}`}
+                          title={`${t("common.retry")} ${asset.file.name}`}
+                          disabled={processing || retryingId === asset.id}
+                          onClick={() => void retryAsset(asset)}
+                        >
+                          {retryingId === asset.id ? (
+                            <LoaderCircle className="spin" />
+                          ) : (
+                            <RotateCcw />
+                          )}
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="icon"
                         className="text-muted-foreground hover:text-destructive"
                         aria-label={`${t("img.remove")} ${asset.file.name}`}
-                        disabled={isDissolving}
+                        disabled={processing || isDissolving}
                         onClick={() => void removeAsset(asset.id)}
                       >
                         <Trash2 />
@@ -823,7 +962,6 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                   variant="outline"
                   onClick={cancelProcessing}
                 >
-                  <LoaderCircle className="spin" />
                   {t(
                     "img.stop",
                     modeState.progress?.current ?? 0,

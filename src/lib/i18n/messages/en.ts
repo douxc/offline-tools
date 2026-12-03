@@ -207,7 +207,8 @@ export const en = {
   "vf.cancelled": "Export cancelled",
   "vf.cancelledBody":
     "No ZIP file was produced. The video and chosen settings are unchanged, so you can export again at any time.",
-  "vf.batchExported": (count: number) => `Exported ${count} frames (ZIP)`,
+  "vf.batchExported": (count: number) =>
+    `Exported ${count} frame${count === 1 ? "" : "s"} (ZIP)`,
   "vf.batchExportedBody": "The file was saved to your browser's download folder.",
   "vf.errPlayback":
     "The browser cannot play this video. Try a different codec or format.",
@@ -287,12 +288,17 @@ export const en = {
   "a4.colsPerRow": "Images per row",
   "a4.colsOptionLabel": (cols: number) => `${cols} per row`,
   "a4.colsOptionText": (cols: number) => `${cols}`,
-  "a4.decodeFailed": (count: number) => `${count} images could not be decoded and were skipped`,
+  "a4.decodeFailed": (count: number) =>
+    `${count} image${count === 1 ? "" : "s"} could not be decoded and ${count === 1 ? "was" : "were"} skipped`,
   "a4.decodeFailedOne": (name: string) => `Could not decode and skipped: ${name}`,
   "a4.printDisabledTitle": "Import images first",
-  "a4.print": (pages: number) => `Print A4 layout (${pages} pages)`,
+  "a4.print": (pages: number) =>
+    `Print A4 layout (${pages} page${pages === 1 ? "" : "s"})`,
   "a4.clearTitle": "Clear all images?",
-  "a4.clearDescription": (count: number) => `All ${count} images will be removed.`,
+  "a4.clearDescription": (count: number) =>
+    count === 1
+      ? "This image will be removed."
+      : `All ${count} images will be removed.`,
   "a4.clearConfirm": "Clear all",
   "a4.clearTrigger": "Clear images",
   "a4.emptyTitle": "Import images first",
@@ -300,11 +306,12 @@ export const en = {
   "a4.selectImages": "Choose images",
   "a4.emptyNote": "Formats your browser can decode · images stay on this device",
   "a4.listTitle": "Images to lay out",
-  "a4.itemCount": (count: number) => `${count} images`,
+  "a4.itemCount": (count: number) =>
+    `${count} image${count === 1 ? "" : "s"}`,
   "a4.add": "Add",
   "a4.previewTitle": "A4 page preview",
   "a4.previewMeta": (margin: number, cols: number, rows: number) =>
-    `A4 · ${margin}mm margins · ${cols} per row · ${rows} rows`,
+    `A4 · ${margin}mm margins · ${cols} per row · ${rows} row${rows === 1 ? "" : "s"}`,
   "a4.settingsTitle": "Print settings",
   "a4.colsLabel": "Images per row",
   "a4.colsHint":
@@ -315,6 +322,10 @@ export const en = {
 
   "common.confirm": "Confirm",
   "common.cancel": "Cancel",
+  "common.undo": "Undo",
+  "common.retry": "Retry",
+  "common.importing": "Importing…",
+  "common.imageRemoved": "Image removed",
   "err.idPhoto.invalidPixels": "Enter a positive whole number of pixels",
   "err.idPhoto.cannotUpscale":
     "Proportional scaling only shrinks; reduce the target size",
@@ -337,7 +348,8 @@ export const en = {
   "err.png.compressFailed": "PNG compression failed",
   "idPhotoPreset.oneInch": "1 inch",
   "idPhotoPreset.twoInch": "2 inch",
-  "idPhoto.importFailed": (count: number) => `${count} images could not be imported`,
+  "idPhoto.importFailed": (count: number) =>
+    `${count} image${count === 1 ? "" : "s"} could not be imported`,
   "idPhoto.processPartial": (done: number, failed: number) =>
     `${done} done, ${failed} not processed`,
   "idPhoto.processPartialBody": (details: string) =>
@@ -358,20 +370,24 @@ export const en = {
   "img.badgeJpegAuto": "JPEG adaptive quality",
   "img.badgeOriginalSizeWatermark": "Original-size text watermark",
   "img.errPickImages": "Choose PNG, JPG or WebP images",
-  "img.importFailed": (count: number) => `${count} images could not be imported`,
+  "img.importFailed": (count: number) =>
+    `${count} image${count === 1 ? "" : "s"} could not be imported`,
   "img.errProcessing": "Processing failed",
   "img.errUnknown": "An unknown error occurred",
   "img.cancelled": "Processing cancelled",
   "img.cancelledBody": (remaining: number) =>
     `Finished images stay in the list; the remaining ${remaining} were not processed and you can restart at any time.`,
-  "img.done": (count: number) => `${count} images processed`,
+  "img.done": (count: number) =>
+    `${count} image${count === 1 ? "" : "s"} processed`,
   "img.partial": (done: number, failed: number) =>
     `${done} done, ${failed} failed`,
   "img.partialBody":
     "Failed images stay in the list so you can adjust the settings and try again; imported images are never lost.",
   "img.clearTitle": "Clear all images?",
   "img.clearDescription": (count: number) =>
-    `All ${count} images will be removed along with their results.`,
+    count === 1
+      ? "This image will be removed along with its result."
+      : `All ${count} images will be removed along with their results.`,
   "img.clearConfirm": "Clear all",
   "img.clearTrigger": "Clear images",
   "img.eyebrow": "Image processing in your browser",
@@ -387,7 +403,8 @@ export const en = {
   "img.acceptedFormats":
     "Supports PNG, JPG and WebP · up to 60 megapixels each",
   "img.listTitle": "Images to process",
-  "img.itemCount": (count: number) => `${count} images`,
+  "img.itemCount": (count: number) =>
+    `${count} image${count === 1 ? "" : "s"}`,
   "img.add": "Add",
   "img.remove": "Remove",
   "img.previewOriginal": "Original preview",
@@ -408,7 +425,8 @@ export const en = {
   "img.watermarkNote":
     "Keeps the original size and format; PNG transparency is never filled white.",
   "img.stop": (current: number, total: number) => `Stop processing (${current}/${total})`,
-  "img.processAll": (count: number) => `Process all ${count}`,
+  "img.processAll": (count: number) =>
+    count === 1 ? "Process image" : `Process all ${count}`,
   "img.doneCount": (count: number) => `${count} done`,
   "img.retryCount": (count: number) => `${count} to retry`,
   "img.savedBytes": (size: string) => `Saved ${size}`,

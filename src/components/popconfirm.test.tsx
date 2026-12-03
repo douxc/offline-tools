@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
@@ -39,6 +40,19 @@ describe("Popconfirm", () => {
 
     assert.match(html, /重新选择/);
     assert.equal(called, false);
+  });
+});
+
+describe("Popconfirm 生长原点", () => {
+  it("使用 Radix 给出的触发处 transform-origin", async () => {
+    const source = await readFile(
+      new URL("./ui/popconfirm.tsx", import.meta.url),
+      "utf8",
+    );
+    assert.match(
+      source,
+      /origin-\[var\(--radix-popover-content-transform-origin\)\]/,
+    );
   });
 });
 

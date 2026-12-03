@@ -17,13 +17,7 @@ import { toolLabelKey } from "@/lib/i18n/label-keys";
 import { useT } from "@/lib/i18n/locale-context";
 import { LicenseFooter } from "@/components/license-footer";
 import { Popconfirm } from "@/components/ui/popconfirm";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   chooseBitrate,
   pickRecorderMime,
@@ -479,23 +473,25 @@ export function VideoCompressor() {
 
               <div className="control-group">
                 <span>{t("vc.bitrate")}</span>
-                <div className="fps-control">
-                  <Select
-                    value={bitrateLevel}
-                    onValueChange={(value) =>
-                      setBitrateLevel(value as BitrateLevel)
-                    }
-                  >
-                    <SelectTrigger className="fps-select" aria-label={t("vc.bitrate")}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="low">{t("vc.bitrateLow")}</SelectItem>
-                      <SelectItem value="medium">{t("vc.bitrateMedium")}</SelectItem>
-                      <SelectItem value="high">{t("vc.bitrateHigh")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <ToggleGroup
+                  type="single"
+                  value={bitrateLevel}
+                  onValueChange={(value) => {
+                    if (value) setBitrateLevel(value as BitrateLevel);
+                  }}
+                  aria-label={t("vc.bitrate")}
+                  className="w-full"
+                >
+                  <ToggleGroupItem value="low" className="flex-1 text-xs">
+                    {t("vc.bitrateLow")}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="medium" className="flex-1 text-xs">
+                    {t("vc.bitrateMedium")}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="high" className="flex-1 text-xs">
+                    {t("vc.bitrateHigh")}
+                  </ToggleGroupItem>
+                </ToggleGroup>
               </div>
 
               <div className="control-group">

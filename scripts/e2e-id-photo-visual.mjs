@@ -238,7 +238,7 @@ const main = async () => {
     (() => {
       const btn = [...document.querySelectorAll('button')]
         .filter(b => b.offsetParent !== null)
-        .find(b => b.textContent.includes('Process all'));
+        .find(b => b.textContent.includes('Process'));
       if (!btn) return JSON.stringify({ found: false });
       btn.scrollIntoView({ block: 'center' });
       const r = btn.getBoundingClientRect();

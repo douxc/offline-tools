@@ -436,7 +436,7 @@ const main = async () => {
   // E.4 日语首页的工具卡片
   await gotoAndSettle(cdp, `${origin}/ja/`);
   const cards = await cdp.evaluate(
-    `JSON.stringify([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>h && h.startsWith('/') && !h.startsWith('/ja') && !h.startsWith('/legal')))`,
+    `JSON.stringify([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>h && h.startsWith('/') && !h.startsWith('/ja') && !h.startsWith('/legal') && !h.startsWith('/samples')))`,
   );
   const leaked = JSON.parse(cards);
   check(
@@ -448,7 +448,7 @@ const main = async () => {
   // E.5 中文页同样检查
   await gotoAndSettle(cdp, `${origin}/zh/video-compress/`);
   const zhLeak = await cdp.evaluate(
-    `JSON.stringify([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>h && h.startsWith('/') && !h.startsWith('/zh') && !h.startsWith('/legal')))`,
+    `JSON.stringify([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>h && h.startsWith('/') && !h.startsWith('/zh') && !h.startsWith('/legal') && !h.startsWith('/samples')))`,
   );
   check(
     "中文页不存在指向无前缀工具路径的链接",

@@ -91,6 +91,15 @@ describe("词条完备性", () => {
     assert.equal(zhCN["common.cancel"], "取消");
   });
 
+  it("英语计数文案有单复数分支", () => {
+    assert.equal(en["img.itemCount"](1), "1 image");
+    assert.equal(en["img.itemCount"](2), "2 images");
+    assert.equal(en["img.processAll"](1), "Process image");
+    assert.equal(en["a4.print"](1), "Print A4 layout (1 page)");
+    assert.equal(en["a4.print"](2), "Print A4 layout (2 pages)");
+    assert.match(en["img.importFailed"](1), /1 image could not/);
+  });
+
   it("英语是默认语言，其品牌名不含中文字符", () => {
     for (const [key, value] of Object.entries(en)) {
       if (typeof value !== "string") continue;

@@ -299,6 +299,10 @@ export const zhCN = {
 
   "common.confirm": "确认",
   "common.cancel": "取消",
+  "common.undo": "撤销",
+  "common.retry": "重试",
+  "common.importing": "正在导入…",
+  "common.imageRemoved": "已移除图片",
   "err.idPhoto.invalidPixels": "请输入正整数像素值",
   "err.idPhoto.cannotUpscale": "自定义等比缩放不支持放大，请减小目标尺寸",
   "err.idPhoto.canvasFailed": "无法创建图片画布，请尝试较小尺寸",

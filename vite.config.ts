@@ -158,8 +158,9 @@ export default defineConfig({
       // 与根路径 `/` 的英语默认一致。安装后打开时，已保存的语言偏好在首帧前
       // 由 LocaleProvider 生效，用户仍会看到自己选择的语言。
       manifest: {
+        id: "/",
         name: "Offline Tools · Frame extraction and image processing",
-        short_name: "Offline Tools",
+        short_name: "OfflineTools",
         description:
           "Extract video frames, compress images, add watermarks, crop ID photos and lay out A4 pages — all in the browser, nothing uploaded.",
         lang: "en",
@@ -168,6 +169,45 @@ export default defineConfig({
         display: "standalone",
         background_color: "#02071d",
         theme_color: "#02071d",
+        launch_handler: {
+          client_mode: ["navigate-existing", "auto"],
+        },
+        screenshots: [
+          {
+            src: "/screenshots/home-desktop.png",
+            sizes: "1440x900",
+            type: "image/png",
+            form_factor: "wide",
+            label: "The six tools on the home index",
+          },
+          {
+            src: "/screenshots/home-mobile.png",
+            sizes: "390x844",
+            type: "image/png",
+            form_factor: "narrow",
+            label: "The six tools on a phone",
+          },
+        ],
+        shortcuts: [
+          {
+            name: "Frame extractor",
+            short_name: "Cut a frame",
+            url: "/video-frame/",
+            icons: [{ src: "/pwa-192.png", sizes: "192x192" }],
+          },
+          {
+            name: "Image compressor",
+            short_name: "Compress images",
+            url: "/image-compress/",
+            icons: [{ src: "/pwa-192.png", sizes: "192x192" }],
+          },
+          {
+            name: "ID photo",
+            short_name: "ID photo",
+            url: "/id-photo/",
+            icons: [{ src: "/pwa-192.png", sizes: "192x192" }],
+          },
+        ],
         icons: [
           {
             src: "/pwa-192.png",

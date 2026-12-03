@@ -100,7 +100,8 @@ test("批处理部分失败保留成功结果且不自动下载", async () => {
     return value * 2;
   });
   assert.deepEqual(output.results.map(r => r.result), [2, 6]);
-  assert.equal(output.failures[0].error, "不支持放大");
+  const failure = output.failures[0].error;
+  assert.equal(failure instanceof Error ? failure.message : String(failure), "不支持放大");
 });
 
 test("取消丢弃整批暂存，迟到回调不能覆盖重新开始的结果", async () => {

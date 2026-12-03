@@ -398,7 +398,7 @@ const main = async () => {
   check("导入后列表出现 1 张", imported === 1, `实际 ${imported}`);
 
   // 默认常用尺寸 = 一寸 295×413
-  await clickByText(cdp, "Process all");
+  await clickByText(cdp, "Process");
   await sleep(2500);
 
   let decoded = await downloadAndDecode(cdp, "Download current image");
@@ -414,7 +414,7 @@ const main = async () => {
   // 切到二寸
   await clickByText(cdp, "2 inch");
   await sleep(600);
-  await clickByText(cdp, "Process all");
+  await clickByText(cdp, "Process");
   await sleep(2500);
   decoded = await downloadAndDecode(cdp, "Download current image");
   check("二寸输出尺寸为 413×579", !!decoded && decoded.width === 413 && decoded.height === 579, decoded ? `${decoded.width}×${decoded.height}` : "未取到下载文件");
@@ -475,7 +475,7 @@ const main = async () => {
   } else {
     check("裁切预览可拖动", false, "未找到预览容器");
   }
-  await clickByText(cdp, "Process all");
+  await clickByText(cdp, "Process");
   await sleep(2500);
   decoded = await downloadAndDecode(cdp, "Download current image");
   check("放大到 4 倍后仍输出一寸尺寸", !!decoded && decoded.width === 295 && decoded.height === 413, decoded ? `${decoded.width}×${decoded.height}` : "未取到下载文件");
@@ -500,7 +500,7 @@ const main = async () => {
     })()`);
   check("自定义模式可输入目标像素", inputOk);
   await sleep(500);
-  await clickByText(cdp, "Process all");
+  await clickByText(cdp, "Process");
   await sleep(2500);
   decoded = await downloadAndDecode(cdp, "Download current image");
   check("自定义按宽 600 输出 600×450（保留完整画面等比缩小）", !!decoded && decoded.width === 600 && decoded.height === 450, decoded ? `${decoded.width}×${decoded.height}` : "未取到下载文件");
@@ -517,7 +517,7 @@ const main = async () => {
   const backToFixed = await clickByText(cdp, "Standard sizes");
   check("可切回常用尺寸模式", backToFixed === true);
   await sleep(500);
-  await clickByText(cdp, "Process all");
+  await clickByText(cdp, "Process");
   await sleep(3000);
   const summary = await cdp.evaluate(
     `[...document.querySelectorAll('span')].map(s=>s.textContent).find(t=>t && t.includes('results ready')) || ''`,
