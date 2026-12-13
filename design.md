@@ -4,10 +4,10 @@ The locked system. Every Hallmark run reads this first; the pages share it. Chan
 
 ## System
 
-- Genre: atmospheric
-- Shape of the first page: Map / Diagram (the home), with an Index hero: the six tools are the first screen and the head sits small above them. The six tools are app screens inside the same shell.
-- Theme: Midnight (catalog, deal 1/3)
-- Axes: dark / grotesk-sans / cool · posture: committed
+- Genre: precision utility (dual-theme)
+- Shape of the first page: 6-card Bento directory (2 featured top-row + 4 standard second-row), each card embedding a real capability micro-slice.
+- Theme: Graphite Dark (`:root, .dark`, CleanShot X / Raycast inspired) + Crisp Studio Light (`.light`, Vercel / Linear inspired); defaults to system `prefers-color-scheme`.
+- Axes: system-adaptive / grotesk-sans / neutral-graphite · posture: committed
 
 ## Tokens
 
