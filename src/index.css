@@ -4712,3 +4712,231 @@ b {
   border-color: var(--foreground);
   background: var(--card);
 }
+
+
+/* ==========================================================================
+   Home Bento Directory (Graphite Dark cards / Linear Light 1px grid)
+   ========================================================================== */
+.home-hero--bento {
+  max-width: var(--container);
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 56px) var(--gutter) var(--step-xl);
+  display: grid;
+  gap: var(--step-lg);
+}
+
+.home-hero--bento .home-hero__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-xs);
+}
+
+.home-hero--bento .home-hero__head {
+  font-size: var(--text-display-s);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.home-hero--bento .home-hero__sub {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--text-lead);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.home-bento {
+  display: grid;
+  gap: 12px;
+}
+
+.bento-row {
+  display: grid;
+  gap: 12px;
+}
+
+.bento-row--featured {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bento-row--standard {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bento-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  min-height: 148px;
+  text-decoration: none;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.bento-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.bento-card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bento-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
+.bento-card__group {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.bento-card__desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.bento-slice {
+  margin-top: auto;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.bento-svg {
+  width: 112px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--foreground);
+}
+
+.bento-svg--sm {
+  width: auto;
+  height: 22px;
+}
+
+.bento-svg-accent {
+  stroke: var(--signal);
+}
+
+.bento-svg-fill {
+  fill: var(--signal);
+}
+
+.bento-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.bento-mono--accent {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.bento-bar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--secondary);
+  overflow: hidden;
+  min-width: 48px;
+}
+
+.bento-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--signal);
+}
+
+/* Light Mode: Linear-style seamless 1px hairline grid */
+.light .home-bento {
+  gap: 14px;
+}
+
+.light .bento-row {
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.light .bento-card {
+  border: none;
+  border-radius: 0;
+  background: var(--card);
+}
+
+.light .bento-card:focus-visible {
+  outline-offset: -2px;
+}
+
+.light .bento-slice {
+  background: var(--secondary);
+}
+
+@media (hover: hover) {
+  .bento-card:hover {
+    border-color: var(--ring);
+    background: var(--popover);
+  }
+
+  .light .bento-card:hover {
+    background: var(--background);
+  }
+}
+
+@media (hover: none) {
+  .bento-card:active {
+    background: var(--accent);
+  }
+}
+
+@media (max-width: 60rem) {
+  .bento-row--standard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .bento-row--featured,
+  .bento-row--standard {
+    grid-template-columns: 1fr;
+  }
+
+  .bento-card {
+    min-height: 128px;
+    padding: 16px;
+  }
+}

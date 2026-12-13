@@ -42,6 +42,16 @@ describe("ToolHome", () => {
       assert.match(html, new RegExp(`href="/zh/${path}/"`), path);
     }
   });
+
+  it("以 Bento 卡片目录展示真实能力切片且无孤立主按钮", () => {
+    const html = render();
+    assert.match(html, /class="home-bento"/);
+    assert.doesNotMatch(html, /home-hero__action/);
+    assert.match(html, /MP4 \/ WebM → WebM/);
+    assert.match(html, /295×413 · 413×579/);
+    assert.match(html, /874 KB/);
+    assert.match(html, /123 KB/);
+  });
 });
 
 describe("ToolHome 随语言变化", () => {

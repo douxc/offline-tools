@@ -1,16 +1,17 @@
 import { ToolHeader } from "@/components/tool-header";
 import { LicenseFooter } from "@/components/license-footer";
-import { toolLabelKey } from "@/lib/i18n/label-keys";
+import { groupLabelKey, toolLabelKey } from "@/lib/i18n/label-keys";
 import { useLocale } from "@/lib/i18n/locale-context";
 import type { MessageKey } from "@/lib/i18n/message-keys";
 import { toolHref } from "@/lib/i18n/routes";
-import { TOOL_ROUTES, type ToolRoute } from "@/lib/i18n/tool-routes";
+import { toolGroupForRoute, type ToolRoute } from "@/lib/tool-navigation";
 import { navigateToTool } from "@/lib/tool-navigation";
 
 /**
- * 首页：工具索引。首屏（Index hero）就是六个工具：
- * 标题与一个「切帧」主操作之后直接是六行“输入 → 这个标签页 → 输出”地图，
- * 每一行都是真实工具链接；窄屏三列、手机两列的工具格，六项仍然落在首屏。
+ * 首页：6 张工具卡片的 Bento 目录。
+ *
+ * 首行放置高频的「切帧」与「图片压缩」两张主卡，次行放置其余四项工具；
+ * 每张卡片内嵌对应工具的真实能力切片，消除“进来不知道选哪个”的决策成本。
  *
  * 压缩样本的数字来自实际运行：public/og.png（895,139 B，1200 × 630）
  * 经图片压缩工具得到 public/samples/og.png（125,452 B），2026-10-28 测量。
@@ -18,32 +19,132 @@ import { navigateToTool } from "@/lib/tool-navigation";
 const SAMPLE = {
   original: "874 KB",
   compressed: "123 KB",
-  saved: "86%",
-  width: 1200,
-  height: 630,
+  saved: "-86%",
 } as const;
 
-const TOOLS: readonly { route: ToolRoute }[] = TOOL_ROUTES.filter(
-  (route) => route !== "home",
-).map((route) => ({ route }));
+const FEATURED_TOOLS: readonly ToolRoute[] = ["video-frame", "image-compress"];
+const STANDARD_TOOLS: readonly ToolRoute[] = [
+  "video-compress",
+  "id-photo",
+  "image-watermark",
+  "image-a4-layout",
+];
 
-const NOTES = [
-  { title: "home.detail.videoTitle", body: "home.detail.videoBody" },
-  { title: "home.detail.imageTitle", body: "home.detail.imageBody" },
-  { title: "home.detail.watermarkTitle", body: "home.detail.watermarkBody" },
-] as const satisfies ReadonlyArray<{ title: MessageKey; body: MessageKey }>;
+function ToolMicroSlice({ route, outText }: { route: ToolRoute; outText: string }) {
+  switch (route) {
+    case "video-frame":
+      return (
+        <div className="bento-slice bento-slice--frame" aria-hidden="true">
+          <svg className="bento-svg" viewBox="0 0 120 24" fill="none">
+            <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
+            <rect x="26" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
+            <rect x="50" y="2" width="22" height="20" rx="2" className="bento-svg-accent" strokeWidth="1.5" />
+            <rect x="76" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
+            <rect x="100" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
+            <line x1="61" y1="0" x2="61" y2="24" className="bento-svg-accent" strokeWidth="1.5" />
+          </svg>
+          <span className="bento-mono">00:14:08:12 · 24 FPS</span>
+        </div>
+      );
+    case "image-compress":
+      return (
+        <div className="bento-slice bento-slice--compress" aria-hidden="true">
+          <span className="bento-mono">{SAMPLE.original}</span>
+          <span className="bento-bar-track">
+            <span className="bento-bar-fill" style={{ width: "18%" }} />
+          </span>
+          <span className="bento-mono bento-mono--accent">
+            {SAMPLE.compressed} ({SAMPLE.saved})
+          </span>
+        </div>
+      );
+    case "video-compress":
+      return (
+        <div className="bento-slice" aria-hidden="true">
+          <svg className="bento-svg bento-svg--sm" viewBox="0 0 64 20" fill="none">
+            <rect x="2" y="5" width="24" height="10" rx="2" fill="currentColor" fillOpacity="0.22" />
+            <path d="M30 10H38M38 10L35 7M38 10L35 13" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" strokeLinecap="round" />
+            <rect x="42" y="5" width="12" height="10" rx="2" className="bento-svg-fill" />
+          </svg>
+          <span className="bento-mono">MP4 / WebM → WebM</span>
+        </div>
+      );
+    case "id-photo":
+      return (
+        <div className="bento-slice" aria-hidden="true">
+          <svg className="bento-svg bento-svg--sm" viewBox="0 0 36 24" fill="none">
+            <rect x="10" y="3" width="16" height="18" rx="1.5" stroke="currentColor" strokeOpacity="0.45" />
+            <circle cx="18" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M13.5 18C13.5 15.6 15.4 14.3 18 14.3C20.6 14.3 22.5 15.6 22.5 18" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M7 6V3H10M26 3H29V6M7 18V21H10M26 21H29V18" className="bento-svg-accent" strokeWidth="1.2" />
+          </svg>
+          <span className="bento-mono">295×413 · 413×579</span>
+        </div>
+      );
+    case "image-watermark":
+      return (
+        <div className="bento-slice" aria-hidden="true">
+          <svg className="bento-svg bento-svg--sm" viewBox="0 0 44 22" fill="none">
+            <rect x="2" y="2" width="40" height="18" rx="2" stroke="currentColor" strokeOpacity="0.35" />
+            <line x1="7" y1="17" x2="17" y2="5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
+            <line x1="17" y1="17" x2="27" y2="5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
+            <line x1="27" y1="17" x2="37" y2="5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
+          </svg>
+          <span className="bento-mono">{outText}</span>
+        </div>
+      );
+    case "image-a4-layout":
+      return (
+        <div className="bento-slice" aria-hidden="true">
+          <svg className="bento-svg bento-svg--sm" viewBox="0 0 36 24" fill="none">
+            <rect x="7" y="2" width="22" height="20" rx="1" stroke="currentColor" strokeOpacity="0.45" />
+            <rect x="10" y="5" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
+            <rect x="16" y="5" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
+            <rect x="22" y="5" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
+            <rect x="10" y="13" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
+            <rect x="16" y="13" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
+            <rect x="22" y="13" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
+          </svg>
+          <span className="bento-mono">210×297 mm</span>
+        </div>
+      );
+    default:
+      return null;
+  }
+}
 
 export function ToolHome() {
   const { locale, t } = useLocale();
   const mapKey = (prefix: string, route: ToolRoute) =>
     `${prefix}.${route}` as MessageKey;
 
+  const renderCard = (route: ToolRoute, featured = false) => {
+    const group = toolGroupForRoute(route);
+    return (
+      <a
+        key={route}
+        className={featured ? "bento-card bento-card--featured" : "bento-card"}
+        href={toolHref(locale, route)}
+        onClick={(event) => navigateToTool(event, route)}
+      >
+        <div className="bento-card__top">
+          <strong className="bento-card__title">{t(toolLabelKey(route))}</strong>
+          {group && (
+            <span className="bento-card__group">{t(groupLabelKey(group))}</span>
+          )}
+        </div>
+        <p className="bento-card__desc">{t(mapKey("home.mapLine", route))}</p>
+        <ToolMicroSlice route={route} outText={t(mapKey("home.mapOut", route))} />
+      </a>
+    );
+  };
+
   return (
     <main className="app-shell tool-home">
       <ToolHeader route="home" />
 
       <section
-        className="home-hero home-hero--index"
+        className="home-hero home-hero--bento"
         aria-labelledby="home-title"
       >
         <div className="home-hero__inner">
@@ -51,124 +152,21 @@ export function ToolHome() {
             {t("home.titleLine1")}
             <span className="home-hero__sub">{t("home.titleLine2")}</span>
           </h1>
-          <a
-            className="home-hero__action btn btn--primary"
-            href={toolHref(locale, "video-frame")}
-            onClick={(event) => navigateToTool(event, "video-frame")}
-          >
-            {t("home.heroPrimary")}
-          </a>
         </div>
 
         <section
           id="tools"
-          className="home-index"
+          className="home-bento"
           aria-label={t("home.mapTitle")}
         >
-
-          <div className="map-ruler" aria-hidden="true">
-            <span>{t("home.mapInLabel")}</span>
-            <span>
-              {t("home.mapToolLabel")}
-              <small>{t("home.mapTabLabel")}</small>
-            </span>
-            <span>{t("home.mapOutLabel")}</span>
+          <div className="bento-row bento-row--featured">
+            {FEATURED_TOOLS.map((route) => renderCard(route, true))}
           </div>
-
-          <ul className="format-map">
-            {TOOLS.map((tool) => (
-              <li className="map-row" key={tool.route}>
-                <a
-                  className="map-row__link"
-                  href={toolHref(locale, tool.route)}
-                  onClick={(event) => navigateToTool(event, tool.route)}
-                >
-                  <span className="map-in">
-                    <span className="map-label">{t("home.mapInLabel")}</span>
-                    {t(mapKey("home.mapIn", tool.route))}
-                  </span>
-                  <span className="map-tool">
-                    <strong>{t(toolLabelKey(tool.route))}</strong>
-                    <small>{t(mapKey("home.mapLine", tool.route))}</small>
-                  </span>
-                  <span className="map-out">
-                    <span className="map-label">{t("home.mapOutLabel")}</span>
-                    {t(mapKey("home.mapOut", tool.route))}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
+          <div className="bento-row bento-row--standard">
+            {STANDARD_TOOLS.map((route) => renderCard(route, false))}
+          </div>
           <p className="map-note">{t("home.mapNote")}</p>
         </section>
-      </section>
-
-      <section className="home-notes" aria-labelledby="toolbox-guide">
-        <div className="container">
-          <div className="home-notes__head">
-            <h2 id="toolbox-guide">{t("home.toolboxTitle")}</h2>
-            <p>{t("home.toolboxBody")}</p>
-          </div>
-          <div className="notes-rows">
-            {NOTES.map((note) => (
-              <article key={note.title}>
-                <h3>{t(note.title)}</h3>
-                <p>{t(note.body)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="home-proof" aria-labelledby="proof-title">
-        <div className="container home-proof__grid">
-          <div className="proof-copy">
-            <h2 id="proof-title">{t("home.proofTitle")}</h2>
-            <p className="lead">{t("home.proofLead")}</p>
-            <dl className="proof-figures">
-              <div>
-                <dt>{t("home.proofBefore")}</dt>
-                <dd>{SAMPLE.original}</dd>
-              </div>
-              <div>
-                <dt>{t("home.proofAfter")}</dt>
-                <dd>{SAMPLE.compressed}</dd>
-              </div>
-              <div>
-                <dt>{t("home.proofSaved")}</dt>
-                <dd>{SAMPLE.saved}</dd>
-              </div>
-            </dl>
-            <div className="proof-actions">
-              <a
-                className="btn btn--primary"
-                href={toolHref(locale, "image-compress")}
-                onClick={(event) => navigateToTool(event, "image-compress")}
-              >
-                {t("home.proofAction")}
-              </a>
-              <a
-                className="proof-download"
-                href="/samples/og.png"
-                download="og-compressed.png"
-              >
-                {t("home.proofDownload")}
-              </a>
-            </div>
-          </div>
-          <figure className="proof-frame">
-            <img
-              src="/samples/og.png"
-              alt={t("home.proofAlt")}
-              width={SAMPLE.width}
-              height={SAMPLE.height}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>{t("home.proofCaption")}</figcaption>
-          </figure>
-        </div>
       </section>
 
       <LicenseFooter />
