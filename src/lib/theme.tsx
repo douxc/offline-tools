@@ -12,8 +12,8 @@ const THEME_STORAGE_KEY = "offline-tools-theme";
 
 /** 页面底色:用于同步 meta[name="theme-color"],与 index.css 的 --background 对应。 */
 const SURFACE_COLOR: Record<Theme, string> = {
-  dark: "oklch(14% 0.048 264)",
-  light: "oklch(96% 0.008 250)",
+  dark: "oklch(14.5% 0.005 285)",
+  light: "oklch(98.5% 0.002 285)",
 };
 
 /**
@@ -31,7 +31,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemeProvider
       attribute="class"
-      defaultTheme="dark"
+      defaultTheme="system"
       enableSystem
       storageKey={THEME_STORAGE_KEY}
       value={{ light: "light", dark: "dark" }}

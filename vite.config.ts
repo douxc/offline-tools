@@ -167,8 +167,8 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        background_color: "#02071d",
-        theme_color: "#02071d",
+        background_color: "#0B0B0D",
+        theme_color: "#0B0B0D",
         launch_handler: {
           client_mode: ["navigate-existing", "auto"],
         },

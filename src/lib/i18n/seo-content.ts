@@ -16,7 +16,7 @@ import type { ToolRoute } from "./tool-routes";
 /** viewport / robots 等与语言无关的 `<meta>` 取值。 */
 export const SITE_META = {
   viewport: "width=device-width, initial-scale=1.0",
-  themeColor: "#02071d",
+  themeColor: "#0B0B0D",
   robots:
     "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
   ogImageWidth: "1200",

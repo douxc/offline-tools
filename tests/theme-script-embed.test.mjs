@@ -70,6 +70,14 @@ test("内联脚本的存储键与取值和 theme.tsx 一致", async () => {
     /value=\{\{\s*light:\s*"light",\s*dark:\s*"dark"\s*\}\}/,
     "theme.tsx 的 value 映射应为 light/dark",
   );
-  // 默认主题为 dark:内联脚本在无存储值时应落到 dark
-  assert.match(theme, /defaultTheme="dark"/, "默认主题应为 dark");
+  // 默认主题为 system:内联脚本在无存储值或为 system 时应跟随系统偏好
+  assert.match(theme, /defaultTheme="system"/, "默认主题应为 system");
+  for (const entry of ENTRIES) {
+    const html = await readEntry(entry);
+    assert.match(
+      html,
+      /prefers-color-scheme:\s*light/,
+      `${entry} 的内联脚本应检查系统亮色偏好`,
+    );
+  }
 });

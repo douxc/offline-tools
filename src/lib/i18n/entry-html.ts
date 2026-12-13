@@ -33,7 +33,10 @@ const THEME_SCRIPT = `      // 首帧前应用已保存的主题,避免 next-the
       (function () {
         try {
           var stored = localStorage.getItem("offline-tools-theme");
-          if (stored === "light") document.documentElement.classList.add("light");
+          var theme = stored === "light" || stored === "dark"
+            ? stored
+            : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+          if (theme === "light") document.documentElement.classList.add("light");
           else document.documentElement.classList.add("dark");
         } catch (error) {
           document.documentElement.classList.add("dark");

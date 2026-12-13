@@ -113,7 +113,7 @@ test("build emits a static offline multi-page app", async () => {
 
   const parsedManifest = JSON.parse(manifest);
   assert.equal(parsedManifest.display, "standalone");
-  assert.equal(parsedManifest.theme_color, "#02071d");
+  assert.equal(parsedManifest.theme_color, "#0B0B0D");
   assert.equal(parsedManifest.id, "/");
   assert.ok(
     Array.isArray(parsedManifest.shortcuts) &&
