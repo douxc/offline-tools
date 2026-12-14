@@ -13,7 +13,7 @@ const render = (locale: LocaleCode = "zh-CN") =>
     withLocale(
       createElement(
         ThemeProvider,
-        { initialTheme: "dark" },
+        null,
         createElement(ToolHome),
       ),
       locale,

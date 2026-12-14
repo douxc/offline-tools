@@ -154,12 +154,12 @@
   --color-signal: var(--signal);
   --color-signal-2: var(--signal-2);
   --font-sans: var(--font-body);
-  --radius-sm: 0rem;
-  --radius-md: 0rem;
-  --radius-lg: 0rem;
-  --radius-xl: 0rem;
-  --radius-2xl: 0rem;
-  --radius-3xl: 0rem;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-xl);
+  --radius-3xl: var(--radius-xl);
 }
 
 .app-shell {
@@ -2310,7 +2310,7 @@ p {
   height: 40px;
   padding: 0 var(--step-sm);
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--foreground);
   font-size: var(--text-sm);
@@ -2321,7 +2321,7 @@ p {
 }
 
 .header-actions button {
-  border-radius: 0;
+  border-radius: var(--radius-sm);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2383,7 +2383,7 @@ p {
   min-height: 48px;
   padding: 0 var(--step-lg);
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -2808,7 +2808,7 @@ p {
   gap: var(--step-md);
   padding: var(--step-3xl) var(--step-xl);
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background: var(--card);
   background-image: none;
   box-shadow: none;
@@ -2931,7 +2931,7 @@ p {
 .image-preview-panel,
 .image-settings-panel {
   border: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background: var(--card);
   box-shadow: none;
 }
@@ -2979,7 +2979,7 @@ p {
 .resolution-badge,
 .timecode-badge {
   border: 1px solid color-mix(in oklab, var(--stage-ink) 18%, transparent);
-  border-radius: 0;
+  border-radius: var(--radius-xs);
   background: color-mix(in oklab, var(--stage-ground) 82%, transparent);
   color: var(--stage-ink);
   backdrop-filter: none;
@@ -3292,7 +3292,7 @@ p {
 .settings-input {
   min-height: 40px;
   border: 1px solid var(--input);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--background);
   color: var(--foreground);
   padding: var(--step-xs) var(--step-sm);
@@ -3472,7 +3472,7 @@ p {
   width: 100%;
   min-height: 40px;
   border: 1px solid var(--input);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--background);
   color: var(--foreground);
   padding: var(--step-xs) var(--step-sm);
@@ -4562,7 +4562,7 @@ b {
   --normal-border: var(--border);
   --normal-border-hover: var(--foreground);
   --normal-text: var(--popover-foreground);
-  --border-radius: 0;
+  --border-radius: var(--radius-md);
   --width: min(22rem, calc(100vw - 2rem));
   font-family: var(--font-body);
 }
@@ -4586,7 +4586,7 @@ b {
   min-height: 28px;
   height: auto;
   padding-inline: var(--step-xs);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--primary);
   color: var(--primary-foreground);
   font-family: var(--font-body);
@@ -4600,7 +4600,7 @@ b {
 }
 
 .app-toaster.app-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   border-color: var(--border);
   background: var(--popover);
   color: var(--muted-foreground);
@@ -4718,21 +4718,26 @@ b {
    Home Bento Directory (Graphite Dark cards / Linear Light 1px grid)
    ========================================================================== */
 .home-hero--bento {
-  max-width: var(--container);
   width: 100%;
-  margin-inline: auto;
-  padding: clamp(28px, 4vw, 56px) var(--gutter) var(--step-xl);
+  padding: clamp(24px, 3.5vw, 48px) 0 var(--step-xl);
   display: grid;
   gap: var(--step-lg);
 }
 
 .home-hero--bento .home-hero__inner {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-block: 0;
+  text-align: left;
   display: flex;
   flex-direction: column;
   gap: var(--step-xs);
 }
 
 .home-hero--bento .home-hero__head {
+  margin: 0;
+  max-width: none;
   font-size: var(--text-display-s);
   line-height: 1.1;
   letter-spacing: var(--tracking-display);

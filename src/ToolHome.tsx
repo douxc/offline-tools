@@ -144,7 +144,7 @@ export function ToolHome() {
       <ToolHeader route="home" />
 
       <section
-        className="home-hero home-hero--bento"
+        className="home-hero--bento"
         aria-labelledby="home-title"
       >
         <div className="home-hero__inner">
