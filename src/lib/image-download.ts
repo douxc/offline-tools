@@ -27,8 +27,9 @@ export async function downloadImages(
 ) {
   let downloads = outputs;
   if (outputs.length > 3) {
-    // Reserve original names so suffixes never replace another source file.
-    const reserved = new Set(outputs.map(output => output.fileName));
+    // 只归一化查重键，保留原始拼写，生成的序号也要避开其他图片的原名。
+    const nameKey = (name: string) => name.normalize("NFC").toLowerCase();
+    const reserved = new Set(outputs.map(output => nameKey(output.fileName)));
     const used = new Set<string>();
     async function* entries() {
       for (const output of outputs) {
@@ -37,11 +38,14 @@ export async function downloadImages(
         const base = extensionAt > 0 ? name.slice(0, extensionAt) : name;
         const extension = extensionAt > 0 ? name.slice(extensionAt) : "";
         let suffix = 2;
-        if (used.has(name)) {
-          do { name = `${base}_${suffix++}${extension}`; }
-          while (used.has(name) || reserved.has(name));
+        let key = nameKey(name);
+        if (used.has(key)) {
+          do {
+            name = `${base}_${suffix++}${extension}`;
+            key = nameKey(name);
+          } while (used.has(key) || reserved.has(key));
         }
-        used.add(name);
+        used.add(key);
         yield { name, data: new Uint8Array(await output.blob.arrayBuffer()) };
       }
     }

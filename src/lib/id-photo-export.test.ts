@@ -77,15 +77,33 @@ test("3 张仍逐张下载，4 张合并为一个 ZIP 并保留每张图片的�
   assert.deepEqual(released, ["blob:1"]);
 });
 
-test("ZIP 中重名图片不覆盖，也不占用已有的序号文件名", async () => {
+async function zipPhotos(names: string[]) {
   let archive: Blob | undefined;
-  await downloadPhotos(["same.png", "same.png", "same_2.png", "same.png"].map((fileName, index) => ({
+  await downloadPhotos(names.map((fileName, index) => ({
     blob: new Blob([String(index)]), fileName, width: 1, height: 1,
   })), {
     createUrl: blob => { archive = blob; return "blob:zip"; },
     releaseUrl: () => {}, save: () => {}, later: fn => fn(),
   });
-  const zip = await JSZip.loadAsync(await archive!.arrayBuffer());
+  return JSZip.loadAsync(await archive!.arrayBuffer());
+}
+
+test("ZIP 解压到不区分大小写的目录时保留所有图片，原有序号和拼写不变", async () => {
+  const zip = await zipPhotos(["IMG.png", "img.png", "Img_2.png", "IMG.png"]);
+  const names = ["IMG.png", "img_3.png", "Img_2.png", "IMG_4.png"];
+  assert.deepEqual(Object.keys(zip.files), names);
+  for (const [index, name] of names.entries()) {
+    assert.equal(await zip.file(name)!.async("string"), String(index));
+  }
+});
+
+test("ZIP 查重识别等价的 Unicode 文件名，保留原始字符", async () => {
+  const zip = await zipPhotos(["café.png", "cafe\u0301.png", "CAFE\u0301_2.png", "旅行.png"]);
+  assert.deepEqual(Object.keys(zip.files), ["café.png", "cafe\u0301_3.png", "CAFE\u0301_2.png", "旅行.png"]);
+});
+
+test("ZIP 中重名图片不覆盖，也不占用已有的序号文件名", async () => {
+  const zip = await zipPhotos(["same.png", "same.png", "same_2.png", "same.png"]);
   assert.deepEqual(Object.keys(zip.files).sort(), ["same.png", "same_2.png", "same_3.png", "same_4.png"]);
   assert.equal(await zip.file("same.png")!.async("string"), "0");
   assert.equal(await zip.file("same_2.png")!.async("string"), "2");
