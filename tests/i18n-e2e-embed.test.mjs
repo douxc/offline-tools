@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
 import { allEntryCombinations } from "../src/lib/i18n/entry-html.ts";
 import { LOCALES } from "../src/lib/i18n/locales.ts";
@@ -20,7 +21,7 @@ import { SITE_URL } from "../src/lib/site.ts";
  * 不需要任何 rewrite 规则。
  */
 
-const distRoot = new URL("../dist/", import.meta.url).pathname;
+const distRoot = fileURLToPath(new URL("../dist/", import.meta.url));
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

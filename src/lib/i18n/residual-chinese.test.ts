@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import {
   collectScannableFiles,
@@ -28,7 +29,7 @@ import {
  */
 
 const root = new URL("../../../", import.meta.url);
-const srcDir = new URL("src/", root).pathname;
+const srcDir = fileURLToPath(new URL("src/", root));
 
 /** 中文属于**法定标识**或语言自身名称，不参与翻译。 */
 const NON_TRANSLATABLE = [
