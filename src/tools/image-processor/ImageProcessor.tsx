@@ -762,7 +762,7 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
                           itemRefs.current.delete(asset.id);
                         }
                       }}
-                      className={`image-list-item motion-item-enter ${
+                      className={`image-list-item ${
                         selected?.id === asset.id ? "active" : ""
                       }${isDissolving ? " dissolving-target" : ""}`}
                       style={

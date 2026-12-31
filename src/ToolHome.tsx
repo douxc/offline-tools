@@ -34,21 +34,13 @@ function ToolMicroSlice({ route, outText }: { route: ToolRoute; outText: string 
   switch (route) {
     case "video-frame":
       return (
-        <div className="bento-slice bento-slice--frame" aria-hidden="true">
-          <svg className="bento-svg" viewBox="0 0 120 24" fill="none">
-            <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
-            <rect x="26" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
-            <rect x="50" y="2" width="22" height="20" rx="2" className="bento-svg-accent" strokeWidth="1.5" />
-            <rect x="76" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
-            <rect x="100" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeOpacity="0.35" />
-            <line x1="61" y1="0" x2="61" y2="24" className="bento-svg-accent" strokeWidth="1.5" />
-          </svg>
+        <div className="bento-slice" aria-hidden="true">
           <span className="bento-mono">00:14:08:12 · 24 FPS</span>
         </div>
       );
     case "image-compress":
       return (
-        <div className="bento-slice bento-slice--compress" aria-hidden="true">
+        <div className="bento-slice" aria-hidden="true">
           <span className="bento-mono">{SAMPLE.original}</span>
           <span className="bento-bar-track">
             <span className="bento-bar-fill" style={{ width: "18%" }} />
@@ -61,50 +53,24 @@ function ToolMicroSlice({ route, outText }: { route: ToolRoute; outText: string 
     case "video-compress":
       return (
         <div className="bento-slice" aria-hidden="true">
-          <svg className="bento-svg bento-svg--sm" viewBox="0 0 64 20" fill="none">
-            <rect x="2" y="5" width="24" height="10" rx="2" fill="currentColor" fillOpacity="0.22" />
-            <path d="M30 10H38M38 10L35 7M38 10L35 13" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" strokeLinecap="round" />
-            <rect x="42" y="5" width="12" height="10" rx="2" className="bento-svg-fill" />
-          </svg>
           <span className="bento-mono">MP4 / WebM → WebM</span>
         </div>
       );
     case "id-photo":
       return (
         <div className="bento-slice" aria-hidden="true">
-          <svg className="bento-svg bento-svg--sm" viewBox="0 0 36 24" fill="none">
-            <rect x="10" y="3" width="16" height="18" rx="1.5" stroke="currentColor" strokeOpacity="0.45" />
-            <circle cx="18" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M13.5 18C13.5 15.6 15.4 14.3 18 14.3C20.6 14.3 22.5 15.6 22.5 18" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M7 6V3H10M26 3H29V6M7 18V21H10M26 21H29V18" className="bento-svg-accent" strokeWidth="1.2" />
-          </svg>
           <span className="bento-mono">295×413 · 413×579</span>
         </div>
       );
     case "image-watermark":
       return (
         <div className="bento-slice" aria-hidden="true">
-          <svg className="bento-svg bento-svg--sm" viewBox="0 0 44 22" fill="none">
-            <rect x="2" y="2" width="40" height="18" rx="2" stroke="currentColor" strokeOpacity="0.35" />
-            <line x1="7" y1="17" x2="17" y2="5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
-            <line x1="17" y1="17" x2="27" y2="5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
-            <line x1="27" y1="17" x2="37" y2="5" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
-          </svg>
           <span className="bento-mono">{outText}</span>
         </div>
       );
     case "image-a4-layout":
       return (
         <div className="bento-slice" aria-hidden="true">
-          <svg className="bento-svg bento-svg--sm" viewBox="0 0 36 24" fill="none">
-            <rect x="7" y="2" width="22" height="20" rx="1" stroke="currentColor" strokeOpacity="0.45" />
-            <rect x="10" y="5" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
-            <rect x="16" y="5" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
-            <rect x="22" y="5" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
-            <rect x="10" y="13" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
-            <rect x="16" y="13" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
-            <rect x="22" y="13" width="4.5" height="6" fill="currentColor" fillOpacity="0.28" />
-          </svg>
           <span className="bento-mono">210×297 mm</span>
         </div>
       );

@@ -179,7 +179,7 @@ export function A4ImageList({
                 itemRefs.current.delete(item.id);
               }
             }}
-            className={`a4-list-item motion-item-enter${
+            className={`a4-list-item ${
               isDissolving ? " dissolving-target" : ""
             }`}
             style={{ "--stagger-index": Math.min(index, 4) } as CSSProperties}

@@ -40,7 +40,7 @@ function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "z-50 min-w-[8rem] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md",
+          "z-50 min-w-[8rem] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground",
           className,
         )}
         {...props}
