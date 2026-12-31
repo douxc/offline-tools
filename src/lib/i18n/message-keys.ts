@@ -43,24 +43,9 @@ export type MessageDefinition = {
   "links.relatedNavLabel": string;
 
   // ---- 首页 ----
-  "home.eyebrow": string;
   "home.titleLine1": string;
   "home.titleLine2": string;
-  "home.lead": string;
-  "home.openTool": string;
-  "home.aboutEyebrow": string;
-  "home.toolboxTitle": string;
-  "home.toolboxBody": string;
-  "home.toolsNavLabel": string;
-  "home.heroPrimary": string;
-  "home.heroSecondary": string;
-  "home.formatsLabel": string;
   "home.mapTitle": string;
-  "home.mapLead": string;
-  "home.mapInLabel": string;
-  "home.mapToolLabel": string;
-  "home.mapOutLabel": string;
-  "home.mapTabLabel": string;
   "home.mapNote": string;
   "home.mapLine.video-frame": string;
   "home.mapLine.video-compress": string;
@@ -68,44 +53,12 @@ export type MessageDefinition = {
   "home.mapLine.image-watermark": string;
   "home.mapLine.id-photo": string;
   "home.mapLine.image-a4-layout": string;
-  "home.mapIn.video-frame": string;
-  "home.mapIn.video-compress": string;
-  "home.mapIn.image-compress": string;
-  "home.mapIn.image-watermark": string;
-  "home.mapIn.id-photo": string;
-  "home.mapIn.image-a4-layout": string;
   "home.mapOut.video-frame": string;
   "home.mapOut.video-compress": string;
   "home.mapOut.image-compress": string;
   "home.mapOut.image-watermark": string;
   "home.mapOut.id-photo": string;
   "home.mapOut.image-a4-layout": string;
-  "home.proofTitle": string;
-  "home.proofLead": string;
-  "home.proofBefore": string;
-  "home.proofAfter": string;
-  "home.proofSaved": string;
-  "home.proofCaption": string;
-  "home.proofAction": string;
-  "home.proofDownload": string;
-  "home.proofAlt": string;
-
-  "home.eyebrowVideo": string;
-  "home.eyebrowWatermark": string;
-  "home.eyebrowImage": string;
-  "home.eyebrowPrint": string;
-  "home.toolDescription.video-frame": string;
-  "home.toolDescription.video-compress": string;
-  "home.toolDescription.image-compress": string;
-  "home.toolDescription.image-watermark": string;
-  "home.toolDescription.id-photo": string;
-  "home.toolDescription.image-a4-layout": string;
-  "home.detail.videoTitle": string;
-  "home.detail.videoBody": string;
-  "home.detail.imageTitle": string;
-  "home.detail.imageBody": string;
-  "home.detail.watermarkTitle": string;
-  "home.detail.watermarkBody": string;
 
   // ---- 文字叠加面板 ----
   "overlay.title": string;
@@ -137,24 +90,12 @@ export type MessageDefinition = {
   "pwa.updateReadyBody": string;
 
   // ---- 视频取帧工具 ----
-  "vf.eyebrow": string;
-  "vf.titleLine1": string;
-  "vf.titleLine2": string;
   "vf.leadLine1": string;
-  "vf.leadLine2": string;
-  "vf.featuresLabel": string;
-  "vf.featureQuality": string;
-  "vf.featureStep": string;
-  "vf.featureOffline": string;
   "vf.dropIdle": string;
   "vf.dropActive": string;
-  "vf.dropHint": string;
   "vf.selectVideo": string;
   "vf.formats": string;
-  "vf.privacyTitle": string;
-  "vf.privacyBody": string;
   "vf.editorLabel": string;
-  "vf.previewEyebrow": string;
   "vf.editorTitle": string;
   "vf.previewLabel": string;
   "vf.resolutionReading": string;
@@ -212,24 +153,12 @@ export type MessageDefinition = {
 
   // ---- 视频压缩工具 ----
   "vc.previewLabel": string;
-  "vc.eyebrow": string;
-  "vc.titleLine1": string;
-  "vc.titleLine2": string;
   "vc.leadLine1": string;
-  "vc.leadLine2": string;
-  "vc.featureRowLabel": string;
-  "vc.featureBitrate": string;
-  "vc.featureScale": string;
-  "vc.featureOffline": string;
   "vc.dropIdle": string;
   "vc.dropActive": string;
-  "vc.dropHint": string;
   "vc.selectVideo": string;
   "vc.dropNote": string;
-  "vc.privacyTitle": string;
-  "vc.privacyBody": string;
   "vc.editorLabel": string;
-  "vc.previewEyebrow": string;
   "vc.editorTitle": string;
   "vc.optionsTitle": string;
   "vc.bitrate": string;
@@ -369,13 +298,11 @@ export type MessageDefinition = {
   "img.clearDescription": (count: number) => string;
   "img.clearConfirm": string;
   "img.clearTrigger": string;
-  "img.eyebrow": string;
   "img.titleCompress": string;
   "img.titleWatermark": string;
   "img.leadCompress": string;
   "img.leadWatermark": string;
   "img.dropIdle": string;
-  "img.dropHint": string;
   "img.selectImages": string;
   "img.acceptedFormats": string;
   "img.listTitle": string;

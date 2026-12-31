@@ -15,22 +15,3 @@ export const toolLabelKey = (route: ToolRoute): MessageKey =>
 /** 一级分组显示名。 */
 export const groupLabelKey = (group: ToolGroup): MessageKey =>
   `group.${group}` as MessageKey;
-
-/** 首页卡片描述的键。 */
-export const homeToolDescriptionKey = (route: ToolRoute): MessageKey =>
-  `home.toolDescription.${route}` as MessageKey;
-
-/** 首页卡片上方的分类标签（比分组更细：水印与打印各成一类）。 */
-export const homeToolEyebrowKey = (route: ToolRoute): MessageKey => {
-  switch (route) {
-    case "video-frame":
-    case "video-compress":
-      return "home.eyebrowVideo";
-    case "image-watermark":
-      return "home.eyebrowWatermark";
-    case "image-a4-layout":
-      return "home.eyebrowPrint";
-    default:
-      return "home.eyebrowImage";
-  }
-};

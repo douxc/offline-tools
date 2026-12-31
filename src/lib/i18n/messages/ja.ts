@@ -30,78 +30,22 @@ export const ja = {
   "links.related": "関連ツール",
   "links.relatedNavLabel": "関連するオフラインツール",
 
-  "home.eyebrow": "プライバシー優先 · 端末内で処理",
   "home.titleLine1": "ファイルは端\u2060末の中に。",
   "home.titleLine2": "処理はブラウザの中で。",
-  "home.lead":
-    "アップロードもアカウントも不要です。初回のキャッシュ後はオフラインでも使えます。",
-  "home.heroPrimary": "フレームを切り出す",
-  "home.heroSecondary": "6つのツールを見る",
-  "home.formatsLabel": "対応している形式",
   "home.mapTitle": "1つのタブに、6つのツール。",
-  "home.mapLead": "動画・画像・印刷の6つのツールが、このタブの中で動きます。",
-  "home.mapInLabel": "入力",
-  "home.mapToolLabel": "ツール",
-  "home.mapOutLabel": "出力",
-  "home.mapTabLabel": "このタブ",
-  "home.mapNote": "処理は端末内。オフライン、アカウント不要。",
+  "home.mapNote": "オフライン対応・アカウント不要。",
   "home.mapLine.video-frame": "1コマを取り出す",
   "home.mapLine.video-compress": "小さい WebM",
   "home.mapLine.image-compress": "画像を縮小",
   "home.mapLine.image-watermark": "まとめて文字",
   "home.mapLine.id-photo": "1寸・2寸に切り抜く",
   "home.mapLine.image-a4-layout": "A4 に並べる",
-  "home.mapIn.video-frame": "MP4/WebM/MOV",
-  "home.mapIn.video-compress": "MP4/WebM/MOV",
-  "home.mapIn.image-compress": "PNG/JPG/WebP",
-  "home.mapIn.image-watermark": "PNG/JPG/WebP",
-  "home.mapIn.id-photo": "PNG/JPG/WebP",
-  "home.mapIn.image-a4-layout": "PNG/JPG/WebP",
   "home.mapOut.video-frame": "PNG/JPG/WebP",
   "home.mapOut.video-compress": "WebM",
   "home.mapOut.image-compress": "PNG/JPG/WebP",
   "home.mapOut.image-watermark": "PNG/JPG/WebP",
   "home.mapOut.id-photo": "295×413 / 413×579",
   "home.mapOut.image-a4-layout": "A4 210×297 mm",
-  "home.proofTitle": "同じ画像、より小さいファイル。",
-  "home.proofLead": "実際のファイルをこのタブで圧縮し、出た数字をそのまま載せています。",
-  "home.proofBefore": "元",
-  "home.proofAfter": "圧縮後",
-  "home.proofSaved": "削減",
-  "home.proofCaption": "サイトのシェア画像（og.png、1200 × 630 px）。2026年10月28日に圧縮。",
-  "home.proofAction": "画像圧縮を開く",
-  "home.proofDownload": "圧縮サンプルをダウンロード",
-  "home.proofAlt": "オフラインツールのシェア画像の圧縮サンプル。",
-  "home.openTool": "ツールを開く",
-  "home.aboutEyebrow": "このツールについて",
-  "home.toolboxTitle": "動画・画像・ウォーターマーク。",
-  "home.toolboxBody": "各ツールの役割。",
-  "home.toolsNavLabel": "オフラインツール一覧",
-  "home.eyebrowVideo": "動画ツール",
-  "home.eyebrowWatermark": "ウォーターマークツール",
-  "home.eyebrowImage": "画像ツール",
-  "home.eyebrowPrint": "印刷ツール",
-  "home.toolDescription.video-frame":
-    "コマ単位で位置を決め、元の解像度のまま PNG・JPG・WebP で書き出します。",
-  "home.toolDescription.video-compress":
-    "ブラウザ内で WebM に再エンコード。ビットレートと等比縮小を調整でき、音声はそのまま保持します。",
-  "home.toolDescription.image-compress":
-    "libimagequant・OxiPNG とブラウザのエンコーダで画像を軽くします。",
-  "home.toolDescription.image-watermark":
-    "元のサイズ・形式・PNG の透過を保ったまま、テキストの透かしを一括で追加します。",
-  "home.toolDescription.id-photo":
-    "1 寸・2 寸写真の位置指定トリミング、または任意サイズへの等比縮小。",
-  "home.toolDescription.image-a4-layout":
-    "1 行あたりの枚数を決めて、実際の縦横比どおりに A4 へ流し込み、ブラウザから印刷します。",
-  "home.detail.videoTitle": "動画のフレーム抽出とスクリーンショット",
-  "home.detail.videoBody":
-    "元の解像度でフレームを書き出します。",
-  "home.detail.imageTitle": "PNG・JPG・WebP の画像圧縮",
-  "home.detail.imageBody":
-    "PNG は色数削減か可逆最適化を自動で選びます。",
-  "home.detail.watermarkTitle": "画像へのテキスト透かし一括追加",
-  "home.detail.watermarkBody":
-    "文字・サイズ・不透明度・角度。元のサイズと形式はそのまま。",
 
   "overlay.title": "書き出しに文字を焼き込む",
   "overlay.textLabel": "字幕テキスト",
@@ -120,36 +64,24 @@ export const ja = {
 
   "footer.license": "GPL-3.0-or-later。端末内で処理 · アップロードなし",
   "footer.analyticsNote":
-    "当サイトはページ閲覧の把握のみに百度統計を使用しており、ファイルの送信はありません",
+    "百度統計でページ訪問のみ集計、ファイルはアップロードしません",
   "footer.thirdParty": "第三者ライセンス",
   "footer.source": "対応するソースコード",
 
   "pwa.offlineReady": "オフラインで使えます",
-  "pwa.offlineReadyBody": "ページのリソースをこの端末に保存しました。",
+  "pwa.offlineReadyBody": "リソースをこの端末に保存しました。",
   "pwa.updateReady": "新しいバージョンを保存しました",
   "pwa.updateReadyBody":
-    "作業を中断しません。次に開いたときに反映されます。",
+    "作業を中断せず、次回の起動で反映します。",
 
   "vc.previewLabel": "動画プレビュー",
-  "vf.eyebrow": "オンライン動画フレーム抽出ツール",
-  "vf.titleLine1": "フレームを切り出して、",
-  "vf.titleLine2": "この一瞬を止める。",
-  "vf.leadLine1": "動画を読み込み、目的の画面まで正確に移动して、",
-  "vf.leadLine2": "元の解像度のまま画像として書き出します。",
-  "vf.featuresLabel": "主な特長",
-  "vf.featureQuality": "元画質で書き出し",
-  "vf.featureStep": "コマ単位の微調整",
-  "vf.featureOffline": "完全オフライン",
+  "vf.leadLine1":
+    "動画を読み込み、コマ単位で位置を合わせ、元の解像度のまま PNG・JPG・WebP に書き出します。オフライン対応。",
   "vf.dropIdle": "ここに動画をドロップ",
   "vf.dropActive": "離すと読み込みます",
-  "vf.dropHint": "またはクリックしてファイルを選択",
   "vf.selectVideo": "動画を選択",
-  "vf.formats": "MP4・WebM・MOV など、ブラウザが再生できる形式に対応",
-  "vf.privacyTitle": "ファイルは端末から出ません",
-  "vf.privacyBody":
-    "動画のデコードと画像の生成は、どちらもこのブラウザタブ内で行います。",
+  "vf.formats": "MP4・WebM・MOV などブラウザで再生できる形式に対応",
   "vf.editorLabel": "フレーム抽出ワークスペース",
-  "vf.previewEyebrow": "動画の画面",
   "vf.editorTitle": "画面を選ぶ",
   "vf.previewLabel": "動画プレビュー",
   "vf.resolutionReading": "読み取り中",
@@ -184,55 +116,43 @@ export const ja = {
   "vf.generating": "生成中…",
   "vf.exportFrame": "現在のフレームを書き出す",
   "vf.exportNoteBatch":
-    "選択した規則で 1 コマずつ抽出し ZIP にまとめます。各コマは元の解像度で書き出します。",
+    "選択した規則でコマを抽出し、元解像度のまま ZIP にまとめます。",
   "vf.exportNoteSingle":
-    "動画の元の解像度で書き出します。拡大・縮小やトリミングは行いません。",
+    "元の解像度で書き出し、拡大縮小やトリミングはしません。",
   "vf.shortcutFrame": "コマ送り",
   "vf.shortcutSpace": "スペース",
   "vf.shortcutPlay": "再生 / 一時停止",
   "vf.resetTitle": "動画を選び直しますか？",
-  "vf.resetDescription": "読み込んだ動画とプレビューの進捗は破棄されます。",
+  "vf.resetDescription": "読み込んだ動画とプレビュー進捗を破棄します。",
   "vf.resetConfirm": "選び直す",
   "vf.resetTrigger": "選び直す",
   "vf.errPickVideo": "ブラウザで再生できる動画ファイルを選んでください",
   "vf.errPickVideoBody":
-    "現在の動画は変更されていません。MP4・WebM・MOV をお試しください。",
+    "現在の動画は変わりません。MP4・WebM・MOV をお試しください。",
   "vf.errCanvas": "キャンバスを作成できませんでした",
   "vf.errEncode": "画像のエンコードに失敗しました",
   "vf.errExportFailed": "現在のフレームの書き出しに失敗しました",
   "vf.errExportFailedBody":
-    "ファイルは作成されておらず、動画と再生位置はそのままです。別の画像形式でお試しください。",
+    "ファイル未作成、動画と位置はそのまま。別の画像形式でお試しください。",
   "vf.errBatchFailed": "一括抽出に失敗しました",
   "vf.errBatchFailedBody":
-    "ZIP ファイルは作成されず、抽出済みのコマも保持されません。動画と選択した設定はそのままです。範囲を短くするか枚数を減らしてお試しください。",
+    "ZIP は作成されず、抽出済みコマも破棄されます。動画と設定はそのまま。範囲を短くするか枚数を減らして再試行してください。",
   "vf.cancelled": "書き出しを中止しました",
   "vf.cancelledBody":
-    "ZIP ファイルは作成されていません。動画と選択した設定はそのままなので、いつでもやり直せます。",
+    "ZIP は作成されず、動画と設定はそのままなので、いつでもやり直せます。",
   "vf.batchExported": (count: number) => `${count} コマを書き出しました（ZIP）`,
-  "vf.batchExportedBody": "ファイルはブラウザのダウンロード先に保存されました。",
+  "vf.batchExportedBody": "ダウンロード先に保存しました。",
   "vf.errPlayback":
-    "ブラウザがこの動画を再生できません。別のコーデックか形式をお試しください。",
+    "再生できない動画です。別のコーデックか形式をお試しください。",
 
-  "vc.eyebrow": "オンライン動画圧縮ツール",
-  "vc.titleLine1": "動画を圧縮して、",
-  "vc.titleLine2": "端末内で書き出す。",
-  "vc.leadLine1": "動画を読み込み、ビットレートとサイズを選んで、",
-  "vc.leadLine2": "ブラウザ内で再エンコードし WebM として書き出します。",
-  "vc.featureRowLabel": "主な特長",
-  "vc.featureBitrate": "ビットレート指定",
-  "vc.featureScale": "等比縮小",
-  "vc.featureOffline": "完全オフライン",
+  "vc.leadLine1":
+    "ビットレートと幅を選び、ブラウザ内で動画を WebM に再エンコード；オフライン対応。",
   "vc.dropIdle": "ここに動画をドロップ",
   "vc.dropActive": "離すと読み込みます",
-  "vc.dropHint": "またはクリックしてファイルを選択",
   "vc.selectVideo": "動画を選択",
   "vc.dropNote":
-    "圧縮中は動画を最後まで再生し、元の音声トラックを保持します（実験的機能）",
-  "vc.privacyTitle": "ファイルは端末から出ません",
-  "vc.privacyBody":
-    "動画のデコードと再エンコードは、どちらもこのブラウザタブ内で行います。",
+    "動画を一度再生し、元の音声を保持します（実験的機能）",
   "vc.editorLabel": "動画圧縮ワークスペース",
-  "vc.previewEyebrow": "動画プレビュー",
   "vc.editorTitle": "圧縮して書き出す",
   "vc.optionsTitle": "圧縮オプション",
   "vc.bitrate": "目標ビットレート",
@@ -248,35 +168,34 @@ export const ja = {
   "vc.reduced": (percent: number) => `（元より ${percent}% 小さい）`,
   "vc.increased": (percent: number) => `（元より ${percent}% 大きい）`,
   "vc.exportNote":
-    "MediaRecorder でリアルタイムに WebM へエンコードします。圧縮中は動画を一度再生し、元の音声トラックを保持します。",
+    "MediaRecorder でリアルタイムに WebM 化。動画を一度再生し、元の音声を保持します。",
   "vc.resetTitle": "動画を選び直しますか？",
-  "vc.resetDescription": "読み込んだ動画と圧縮の進捗は破棄されます。",
+  "vc.resetDescription": "読み込んだ動画と圧縮進捗を破棄します。",
   "vc.resetConfirm": "選び直す",
   "vc.resetTrigger": "選び直す",
   "vc.errPickVideo": "ブラウザで再生できる動画ファイルを選んでください",
   "vc.errPickVideoBody":
-    "現在の動画は変更されていません。MP4・WebM・MOV をお試しください。",
+    "現在の動画は変わりません。MP4・WebM・MOV をお試しください。",
   "vc.cancelled": "圧縮を中止しました",
   "vc.cancelledBody":
-    "WebM ファイルは作成されていません。選択した動画とビットレート設定はそのままなので、やり直せます。",
+    "WebM は作成されず、動画とビットレート設定はそのままです。",
   "vc.errNoRecorder":
-    "このブラウザは MediaRecorder に対応していないため、圧縮して書き出せません",
+    "ブラウザが MediaRecorder に対応していません",
   "vc.errNoRecorderBody":
-    "ファイルは作成されておらず、動画と設定はそのままです。別のブラウザでお試しください。",
-  "vc.errNoWebm":
-    "このブラウザには使用可能な WebM エンコーダがないため、圧縮して書き出せません",
+    "ファイル未作成、動画と設定はそのまま。別のブラウザでお試しください。",
+  "vc.errNoWebm": "使用可能な WebM エンコーダがありません",
   "vc.errNoWebmBody":
-    "ファイルは作成されておらず、動画と設定はそのままです。別のブラウザでお試しください。",
+    "ファイル未作成、動画と設定はそのまま。別のブラウザでお試しください。",
   "vc.errCanvas": "キャンバスを作成できませんでした。",
   "vc.errCapture":
-    "動画ストリームを取得できませんでした。別の形式をお試しください。",
+    "動画ストリームを取得できません。別の形式をお試しください。",
   "vc.errRecorder":
-    "レコーダーを作成できませんでした。別の形式かブラウザをお試しください。",
+    "レコーダーを作成できません。別の形式かブラウザをお試しください。",
   "vc.done": "圧縮が完了し、ダウンロードに保存しました",
   "vc.doneBody": (size: string) => `出力 ${size}。`,
   "vc.errPlayback": "圧縮するために動画を再生できませんでした。",
   "vc.errPlaybackBody":
-    "ブラウザがこの動画を再生できません。別のコーデックか形式をお試しください。",
+    "再生できない動画です。別のコーデックか形式をお試しください。",
   "a4.pageLabel": (n: number) => `${n} ページ目の A4 版面`,
   "a4.itemIndex": (n: string) => `${n} 枚目 · `,
   "a4.moveUp": (name: string) => `${name} を上へ`,
@@ -297,9 +216,9 @@ export const ja = {
   "a4.clearConfirm": "消去する",
   "a4.clearTrigger": "画像を消去",
   "a4.emptyTitle": "先に画像を読み込んでください",
-  "a4.emptyHint": "ここに画像をドロップするか、クリックして選択。まとめて読み込めます。",
+  "a4.emptyHint": "ここに画像をドロップ、またはクリックして選択（複数可）。",
   "a4.selectImages": "画像を選択",
-  "a4.emptyNote": "ブラウザがデコードできる形式 · 画像は端末内に保持",
+  "a4.emptyNote": "ブラウザがデコード可能な形式 · 端末内で処理",
   "a4.listTitle": "レイアウトする画像",
   "a4.itemCount": (count: number) => `${count} 枚`,
   "a4.add": "追加",
@@ -309,10 +228,10 @@ export const ja = {
   "a4.settingsTitle": "印刷設定",
   "a4.colsLabel": "1 行あたりの枚数",
   "a4.colsHint":
-    "横に何枚並べるかだけを設定します。画像はそれぞれの縦横比のまま順に流し込まれ、行の高さはその行で最も高い画像で決まります。",
+    "1 行の枚数だけを設定。画像は縦横比のまま順に並び、行の高さは最も高い画像に合わせます。",
   "a4.margin": "余白",
   "idPhoto.cropPreviewLabel":
-    "トリミングプレビュー。画像をドラッグして位置を調整、矢印キーで微調整、Shift で速く移動できます。",
+    "トリミングプレビュー：ドラッグで移動、矢印キーで微調整、Shift で加速",
 
   "common.confirm": "確定",
   "common.cancel": "キャンセル",
@@ -345,11 +264,11 @@ export const ja = {
   "idPhoto.processPartial": (done: number, failed: number) =>
     `${done} 枚完了、${failed} 枚未処理`,
   "idPhoto.processPartialBody": (details: string) =>
-    `${details}。元画像と設定は保持されているため、調整して再処理できます。`,
+    `${details}。元画像と設定は保持済み、調整して再処理できます。`,
   "idPhoto.processDone": (count: number) => `${count} 枚の画像を処理しました`,
   "idPhoto.stopped": "処理を停止しました",
   "idPhoto.stoppedBody":
-    "今回の一時結果は破棄されました。元画像・構図・設定は保持されているため、やり直せます。",
+    "一時結果は破棄。元画像・構図・設定は保持済み、やり直せます。",
   "img.errEncode": "ブラウザがこの画像をエンコードできませんでした",
   "img.errTooManyPixels": "6000 万画素を超えるため、処理しません",
   "img.errDecode": "このブラウザではデコードできません",
@@ -367,28 +286,26 @@ export const ja = {
   "img.errUnknown": "不明なエラーが発生しました",
   "img.cancelled": "処理を中止しました",
   "img.cancelledBody": (remaining: number) =>
-    `完了した画像は一覧に残ります。残り ${remaining} 枚は未処理で、いつでもやり直せます。`,
+    `完了した画像は一覧に残ります。残り ${remaining} 枚は未処理で、やり直せます。`,
   "img.done": (count: number) => `${count} 枚の画像を処理しました`,
   "img.partial": (done: number, failed: number) =>
     `${done} 枚完了、${failed} 枚失敗`,
   "img.partialBody":
-    "失敗した画像は一覧に残るため、設定を調整して再処理できます。読み込んだ画像が失われることはありません。",
+    "失敗した画像は一覧に残るので設定を調整して再処理できます。読み込んだ画像は失われません。",
   "img.clearTitle": "すべての画像を消去しますか？",
   "img.clearDescription": (count: number) =>
-    `${count} 枚すべてを削除し、処理結果も消去します。`,
+    `${count} 枚すべてを処理結果ごと削除します。`,
   "img.clearConfirm": "消去する",
   "img.clearTrigger": "画像を消去",
-  "img.eyebrow": "ブラウザ内での画像処理",
   "img.titleCompress": "画像圧縮",
   "img.titleWatermark": "画像に透かしを追加",
   "img.leadCompress":
-    "圧縮と色数削減はこのブラウザ内で行います。画像はアップロードされません。",
+    "圧縮と色数削減はこのブラウザ内。画像はアップロードされません。",
   "img.leadWatermark":
-    "このブラウザ内でテキストの透かしを一括追加します。画像はアップロードされません。",
+    "テキスト透かしを一括追加。画像はアップロードされません。",
   "img.dropIdle": "ここに画像をドロップ",
-  "img.dropHint": "またはクリックして複数まとめて選択",
   "img.selectImages": "画像を選択",
-  "img.acceptedFormats": "PNG・JPG・WebP に対応 · 1 枚あたり 6000 万画素まで",
+  "img.acceptedFormats": "PNG・JPG・WebP · 1 枚最大 6000 万画素",
   "img.listTitle": "処理する画像",
   "img.itemCount": (count: number) => `${count} 枚`,
   "img.add": "追加",
@@ -407,9 +324,9 @@ export const ja = {
   "img.watermarkStrength": "透かしの強さ",
   "img.angle": "傾き",
   "img.compressNote":
-    "PNG は色数削減か可逆方式を自動で選びます。JPG/WebP は大きくなりません。",
+    "PNG は色数削減か可逆を自動選択。JPG/WebP は大きくなりません。",
   "img.watermarkNote":
-    "元のサイズと形式を保ちます。PNG の透過が白く塗られることはありません。",
+    "元のサイズと形式を保持。PNG の透過は白く塗られません。",
   "img.stop": (current: number, total: number) => `処理を停止（${current}/${total}）`,
   "img.processAll": (count: number) => `${count} 枚をすべて処理`,
   "img.doneCount": (count: number) => `${count} 枚完了`,
@@ -419,7 +336,7 @@ export const ja = {
   "img.downloadAll": "すべてダウンロード",
   "img.downloadZip": "ZIP で一括ダウンロード",
   "img.packaging": "ZIP を作成中…",
-  "img.errDownload": "ダウンロードに失敗しました。処理結果は保持されています。もう一度お試しください。",
+  "img.errDownload": "ダウンロード失敗。結果は保持されています。",
   "img.downloadCurrent": "現在の画像をダウンロード",
 
   "idPhoto.clearTitle": "すべての画像を消去しますか？",
@@ -429,10 +346,10 @@ export const ja = {
   "idPhoto.editorLabel": "証明写真エディター",
   "idPhoto.title": "証明写真",
   "idPhoto.lead":
-    "定番サイズでのトリミング、または任意サイズへの等比縮小。",
+    "定番サイズでトリミング、任意サイズは等比縮小。",
   "idPhoto.emptyTitle": "処理する写真を選んでください",
   "idPhoto.emptyHint":
-    "PNG・JPG・WebP に対応。まとめて読み込めます。",
+    "PNG・JPG・WebP 対応、複数読み込み可。",
   "idPhoto.importing": "画像を読み込み中…",
   "idPhoto.selectImages": "画像を選択",
   "idPhoto.listTitle": (count: number) => `画像 · ${count}`,
@@ -442,7 +359,7 @@ export const ja = {
   "idPhoto.previewCrop": "トリミングプレビュー",
   "idPhoto.previewFull": "全体プレビュー",
   "idPhoto.cropHelp":
-    "画像をドラッグして位置を調整します。矢印キーで微調整、Shift + 矢印で速く移動できます。",
+    "ドラッグで移動、矢印キーで微調整、Shift で加速。",
   "idPhoto.fullHelp":
     "画像全体を保ち、元の縦横比のまま縮小します。",
   "idPhoto.settingsTitle": "サイズ設定",
@@ -455,7 +372,7 @@ export const ja = {
   "idPhoto.zoom": "画像の拡大率",
   "idPhoto.resetPosition": "位置をリセット",
   "idPhoto.zoomNote":
-    "画像は常に比率を保ち、トリミング枠を覆います。拡大すると鮮明さが落ちることがあります。",
+    "画像は比率を保って枠を覆います。拡大すると鮮明さが落ちることがあります。",
   "idPhoto.axisLabel": "指定する方向",
   "idPhoto.axisWidthShort": "幅",
   "idPhoto.axisWidth": "幅で指定",
@@ -463,7 +380,7 @@ export const ja = {
   "idPhoto.axisHeight": "高さで指定",
   "idPhoto.targetLabel": (axis: string) => `目標の${axis}（px）`,
   "idPhoto.customNote":
-    "もう一方は元の比率から自動計算します。画面全体を保ち、拡大には対応しません。",
+    "他方は元の比率で自動計算。全体を保ち、拡大は非対応です。",
   "idPhoto.progressHeld": "処理中。元画像と構図は保持",
   "idPhoto.resultsReady": (count: number) => `${count} 枚がダウンロード可能`,
   "idPhoto.outputNote": "出力は元の形式を保持",

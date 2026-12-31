@@ -717,7 +717,6 @@ export function ImageProcessor({ initialMode, route }: ImageProcessorProps) {
               <ImageIcon />
             </div>
             <strong>{t("img.dropIdle")}</strong>
-            <span>{t("img.dropHint")}</span>
             <Button
               type="button"
               size="lg"

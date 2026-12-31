@@ -457,19 +457,9 @@ export function FrameExtractor() {
           <div className="image-heading">
             <div>
               <h1>{t(toolLabelKey("video-frame"))}</h1>
-              <p className="tool-tagline">
-                {t("vf.titleLine1")} {t("vf.titleLine2")}
-              </p>
-              <p>
-                {t("vf.leadLine1")} {t("vf.leadLine2")}
-              </p>
+              <p>{t("vf.leadLine1")}</p>
             </div>
             <ToolTabs group="video" active="video-frame" />
-          </div>
-          <div className="feature-row" aria-label={t("vf.featuresLabel")}>
-            <span>{t("vf.featureQuality")}</span>
-            <span>{t("vf.featureStep")}</span>
-            <span>{t("vf.featureOffline")}</span>
           </div>
 
           <div
@@ -487,7 +477,6 @@ export function FrameExtractor() {
             </div>
             <div className="drop-copy">
               <strong>{isDragging ? t("vf.dropActive") : t("vf.dropIdle")}</strong>
-              <span>{t("vf.dropHint")}</span>
             </div>
             <Button
               type="button"
@@ -497,13 +486,6 @@ export function FrameExtractor() {
               {t("vf.selectVideo")}
             </Button>
             <small>{t("vf.formats")}</small>
-          </div>
-
-          <div className="privacy-strip">
-            <div>
-              <strong>{t("vf.privacyTitle")}</strong>
-              <p>{t("vf.privacyBody")}</p>
-            </div>
           </div>
         </section>
       ) : (

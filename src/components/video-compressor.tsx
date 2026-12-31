@@ -346,19 +346,9 @@ export function VideoCompressor() {
           <div className="image-heading">
             <div>
               <h1>{t(toolLabelKey("video-compress"))}</h1>
-              <p className="tool-tagline">
-                {t("vc.titleLine1")} {t("vc.titleLine2")}
-              </p>
-              <p>
-                {t("vc.leadLine1")} {t("vc.leadLine2")}
-              </p>
+              <p>{t("vc.leadLine1")}</p>
             </div>
             <ToolTabs group="video" active="video-compress" />
-          </div>
-          <div className="feature-row" aria-label={t("vc.featureRowLabel")}>
-            <span>{t("vc.featureBitrate")}</span>
-            <span>{t("vc.featureScale")}</span>
-            <span>{t("vc.featureOffline")}</span>
           </div>
 
           <div
@@ -376,7 +366,6 @@ export function VideoCompressor() {
             </div>
             <div className="drop-copy">
               <strong>{isDragging ? t("vc.dropActive") : t("vc.dropIdle")}</strong>
-              <span>{t("vc.dropHint")}</span>
             </div>
             <Button
               type="button"
@@ -386,13 +375,6 @@ export function VideoCompressor() {
               {t("vc.selectVideo")}
             </Button>
             <small>{t("vc.dropNote")}</small>
-          </div>
-
-          <div className="privacy-strip">
-            <div>
-              <strong>{t("vc.privacyTitle")}</strong>
-              <p>{t("vc.privacyBody")}</p>
-            </div>
           </div>
         </section>
       ) : (
