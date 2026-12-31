@@ -307,3 +307,54 @@ public/                      静态资源、legal、fonts、samples、screenshot
   `pnpm build:image-codecs`；同步 `CORRESPONDING_SOURCE.md`、`THIRD_PARTY_NOTICES.md`、`LICENSES/`
   （根目录与 `public/legal/`）。
 - **不确定时**：先看同目录测试与 `tests/*.mjs` 的约定注释；改完运行 `pnpm lint && pnpm test`。
+
+## 项目地图
+
+纯前端、无后端的浏览器本地处理工具集（视频取帧/压缩、图片压缩/水印、证件照、A4 排版），
+3 语言 × 7 页面共 21 个静态 HTML 入口。入口 `src/main.tsx` → `src/OfflineToolsApp.tsx`（按 URL 选视图）；
+用户向说明见 `README.md`。
+
+### 跑起来
+
+```bash
+pnpm install
+pnpm dev          # 先 build:image-codecs（esbuild 打包 PNG 压缩 Worker），再 vite
+pnpm build        # build:image-codecs → tsc -b → vite build，产物到 dist/
+pnpm test         # 先 pnpm build，再跑 package.json 显式列出的单测 + tests/*.mjs 契约测试
+pnpm lint
+pnpm test:e2e     # 另有 :image-download / :id-photo / :id-photo:visual；需先 build + macOS Chrome
+```
+
+构建期环境变量（均可选）：`VITE_SITE_URL`、`VITE_ANALYTICS_ID`（空串关闭统计）。
+单跑一个测试：`TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx --test <file>`。
+
+### 结构
+
+`src/lib/i18n/`    三语数据（messages/）、路由表（tool-routes.ts）、SEO 数据、入口 HTML 渲染（entry-html.ts）
+`src/lib/`         纯逻辑与平台接入：PNG 策略、抽帧、A4 排版、ZIP、统计（analytics.ts）、主题（theme.tsx）
+`src/tools/`       图片工具：image-processor（压缩+水印）、id-photo、image-a4-layout
+`src/components/`  共享组件（ToolHeader/ToolTabs/ToolLinks/video-compressor）+ `ui/` shadcn
+`src/App.tsx`      视频取帧
+`src/workers/`     PNG 压缩 Worker 源码（产物 `public/assets/image-compress-worker.js`）
+`scripts/`         i18n 入口生成插件、Worker 打包、CDP e2e 脚本
+`tests/*.mjs`      读取 dist/ 的产物契约测试
+
+数据流：`vite.config.ts` 枚举 `LOCALES × TOOL_ROUTES` → `entry-html.ts` 生成 21 个入口 HTML 与 sitemap →
+构建期注入站点 URL/统计 ID → 运行期 `readToolRoute()` 选视图，`useRouteSeo` 复用同一份 SEO 数据。
+
+### 规则
+
+- 各入口 `index.html` 与 `public/sitemap.xml` 是构建生成物（首行带标记），不要手写；改 head 只改 `src/lib/i18n/entry-html.ts`。
+- `public/assets/image-compress-worker.js` 由 `pnpm build:image-codecs` 生成且 gitignored，不要手改。
+- 新增 `*.test.ts(x)` / `tests/*.mjs` 必须手动加入 `package.json` 的 `test` 脚本，否则不会执行。
+- `vite.config.ts` 经 `tsconfig.node.json` 编译（无 DOM lib）：它 import 的 i18n/SEO/analytics/site 模块不得 import React 或触碰 DOM 全局。
+- 站内链接一律用 `src/lib/i18n/routes.ts` 的 `toolHref` / `toolPathInLocale`，不要手拼裸路径；语言只由路径前缀决定。
+- `siteMetaPlugin` 必须排在 `VitePWA(...)` 之前；新增语言前缀必须同步加 PWA `navigateFallbackDenylist`。
+- `src/`（messages 与 ICP 备案号除外）不得出现硬编码中文，`residual-chinese.test.ts` 会失败。
+- 改主题只动 `src/tokens.css` + `src/index.css` 成对语义变量；改 Worker 依赖同步 `CORRESPONDING_SOURCE.md`、`THIRD_PARTY_NOTICES.md`、`LICENSES/`（根目录与 `public/legal/` 两处）。
+
+### 术语
+
+- 工具路由 = `ToolRoute`（`src/lib/i18n/tool-routes.ts`），语言无关；语言前缀见 `locales.ts`。
+- SEO 长文工具 `SeoContentTool`（`seo-long-form.ts`）与 `ToolRoute` 非一一对应。
+- 要动工具/语言/文案/统计口径：先看上文「修改指引」与「测试地图」。
